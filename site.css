@@ -242,3 +242,7 @@ footer a[href^="mailto:"]{overflow-wrap:anywhere}
 .qstart .alt{margin-top:18px;font-size:14px;color:var(--mute)}
 .sheet .bar .call{justify-self:end;margin-right:56px;font-size:14px;color:var(--ink);border:1px solid var(--ink);border-radius:8px;padding:7px 12px;text-decoration:none}
 @media (max-width:560px){.sheet .bar .call{display:none}}
+/* ambient particle fields */
+.hero{position:relative}
+.hero>.wrap,.qsec>.wrap{position:relative;z-index:1}
+canvas.amb{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0}

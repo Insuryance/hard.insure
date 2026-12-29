@@ -100,18 +100,18 @@ const go=async()=>{
   const small=innerWidth<700,P=[];let sd=21;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
   const M=Math.min(pts.length/2,small?2600:5200);
   for(let i=0;i<M;i++){const j2=Math.floor(r()*pts.length/2)*2,a=r()*6.2832,rad=Math.max(innerWidth,innerHeight)*(.35+r()*.5);
-    P.push({px:pts[j2],py:pts[j2+1],x:bx+pts[j2],y:by+pts[j2+1],hot:r()>.96,al:.55+r()*.4,jx:(r()-.5)*6,jy:(r()-.5)*6,fx:innerWidth/2+Math.cos(a)*rad,fy:innerHeight/2+Math.sin(a)*rad*.7,del:r()*.5})}
+    P.push({px:pts[j2],py:pts[j2+1],x:bx+pts[j2],y:by+pts[j2+1],hot:r()>.96,al:.55+r()*.4,jx:(r()-.5)*6,jy:(r()-.5)*6,fx:innerWidth/2+Math.cos(a)*rad,fy:innerHeight/2+Math.sin(a)*rad*.7,del:r()*(VB?.25:.5)})}
   /* tagline particles: every inked pixel, so the words read solid */
   const TX=Math.round(tx0),TY=Math.round(ty0),TP=[];for(let q=0;q<tpx.length;q+=3)TP.push({x:TX+tpx[q],y:TY+tpx[q+1],tx:tpx[q],src:P[Math.floor(r()*P.length)],al:tpx[q+2],jx:(r()-.5)*6,jy:(r()-.5)*6});
   /* A: arms print the logo, tagline rises out of it.  B: logo gathers from particles, arms print the tagline. */
-  const JOB=VB?[]:P,W0=VB?1.6:.12,W1=VB?3.35:1.55,FLY=.32,HOLD=VB?5.4:4.7,MOVE=.85,ASM=1.4;
+  const JOB=VB?[]:P,W0=VB?.9:.12,W1=VB?2.6:1.55,FLY=.32,HOLD=VB?4.5:4.7,MOVE=.85,ASM=VB?1.0:1.4;
   /* B: the line forms on the left, then one arm pulls it from the front while the other pushes from behind */
-  const SH=tc.width*(small?.14:.38),G0=2.35,G1=3.75,clamp=v=>Math.max(0,Math.min(1,v));
+  const SH=tc.width*(small?.14:.38),G0=1.5,G1=2.9,clamp=v=>Math.max(0,Math.min(1,v));
   const lineOff=t=>-SH*(1-ez(clamp((t-G0)/(G1-G0))));
   const rowBottom=VB?ty0+tc.height:by+Hb,LB=Math.min(innerHeight-24,rowBottom+(small?110:(VB?150:190)));
   const AR=[{side:-1,b:[Math.max(small?30:70,bx-(small?6:60)),LB]},{side:1,b:[Math.min(innerWidth-(small?30:70),bx+W+(small?6:60)),LB]}];
   const cx=innerWidth/2;
-  if(VB){TP.forEach(q=>{q.fx=TX-SH+(r()-.5)*tc.width*1.2;q.fy=TY+tc.height/2+(r()-.5)*(small?160:260);q.del=1.4+(q.tx/tc.width)*.45+r()*.1});}
+  if(VB){TP.forEach(q=>{q.fx=TX-SH+(r()-.5)*tc.width*1.2;q.fy=TY+tc.height/2+(r()-.5)*(small?160:260);q.del=.7+(q.tx/tc.width)*.4+r()*.1});}
   const ends=[[TX-SH,TY],[TX,TY],[TX+tc.width-SH,TY],[TX+tc.width,TY]];
   if(VB){const lb=Math.min(innerHeight-24,TY+tc.height+(small?120:180));AR[0].b=[TX-SH-(small?20:90),lb];AR[1].b=[TX+tc.width+(small?20:90),lb]}
   AR.forEach(A=>{A.w0=W0;A.w1=W1;A.J=JOB.filter(p=>A.side<0?p.x<cx:p.x>=cx).sort((p,q)=>A.side<0?(p.x-q.x)||(p.y-q.y):(q.x-p.x)||(p.y-q.y));
@@ -132,6 +132,7 @@ const go=async()=>{
   {const th0=small?10:19,MG=small?6:18;for(let it=0;it<4;it++)AR.forEach(A=>{let mn=1e9,mx=-1e9;const ex=x=>{mn=Math.min(mn,x);mx=Math.max(mx,x)};ex(A.b[0]-th0*2.6);ex(A.b[0]+th0*2.6);
     for(let tt=0;tt<6;tt+=.04){const T=A.goal?A.goal(tt):[A.b[0],A.b[1]-A.L*1.2],Wr=[T[0],T[1]-th0*1.95],E=ik(A,Wr);ex(E[0]-th0*1.3);ex(E[0]+th0*1.3);ex(T[0]-th0*1.7);ex(T[0]+th0*1.7)}
     let dx=0;if(mn<MG)dx=MG-mn;else if(mx>innerWidth-MG)dx=innerWidth-MG-mx;if(Math.abs(dx)>.5){A.b[0]+=dx;A.s[0]+=dx;A.fit();A.tip=[A.b[0]-A.side*A.L*.3,A.b[1]-A.L*1.1]}})}
+  {const cx2=innerWidth/2,dd=Math.min(cx2-AR[0].b[0],AR[1].b[0]-cx2);AR.forEach(A=>{const nx2=cx2+A.side*dd,dx=nx2-A.b[0];if(Math.abs(dx)>.5){A.b[0]+=dx;A.s[0]+=dx;A.fit();A.tip=[A.b[0]-A.side*A.L*.3,A.b[1]-A.L*1.1]}});if(AR[0].b[1]!==AR[1].b[1]){const yb=Math.max(AR[0].b[1],AR[1].b[1]);AR.forEach(A=>{A.b[1]=yb})}}
   /* industrial arm in side profile, drawn as stippled linework: bolted base, turret, motor housings, ribbed links, cable, parallel gripper */
   const RN=new Float32Array(4096);for(let i=0;i<RN.length;i++)RN[i]=r();
   function drawArm(A,t,alpha){if(alpha<=0)return;
@@ -213,7 +214,7 @@ const go=async()=>{
     const m=ez(Math.min(1,Math.max(0,(t-HOLD)/MOVE))),sc=1+(1/k-1)*m,ox=bx+(x0-bx)*m,oy=by+(y0-by)*m;
     if(t>HOLD&&!outSet){outSet=true;H.classList.add('intro-out');cv.style.pointerEvents='none'}
     g.clearRect(0,0,cv.width,cv.height);const fade=t>HOLD+MOVE?Math.max(0,1-(t-HOLD-MOVE)/.25):1,sz=(1.7-0.8*m)*d;
-    const armA=VB?clamp((t-1.35)/.3)*(1-clamp((t-(G1+.35))/.45)):Math.min(1,Math.max(0,(t-(W0-.35))/.3))*(1-Math.min(1,Math.max(0,(t-(W1+.3))/.45)));g.fillStyle='#15140f';AR.forEach(A=>drawArm(A,t,armA));
+    const armA=VB?clamp((t-.1)/.35)*(1-clamp((t-(G1+.35))/.45)):Math.min(1,Math.max(0,(t-(W0-.35))/.3))*(1-Math.min(1,Math.max(0,(t-(W1+.3))/.45)));g.fillStyle='#15140f';AR.forEach(A=>drawArm(A,t,armA));
     /* logo */
     for(const p of P){let x,y,f;
       if(!VB){if(t<p.del)continue;f=Math.min(1,(t-p.del)/FLY);const e=eo(f);fromArm(p);x=p.sx+(p.px*sc+ox-p.sx)*e;y=p.sy+(p.py*sc+oy-p.sy)*e}
@@ -245,4 +246,37 @@ const sw=(btnSel,panSel,extra)=>{const bs=[...document.querySelectorAll(btnSel)]
   bs.forEach((b,i)=>b.addEventListener('click',()=>{bs.forEach((x,j)=>x.setAttribute('aria-pressed',j===i));ps.forEach((p,j)=>p.classList.toggle('on',j===i));extra&&extra(i);window.dispatchEvent(new Event('hs-relayout'))}))};
 sw('.cv-b','.cv-p',i=>document.querySelectorAll('.cv-c').forEach((c,j)=>c.classList.toggle('on',j===i)));
 sw('.in-b','.in-p');
+})();
+
+/* ambient particles: a sparse, slow field drifting through the white space around the hero kicker and the quote card */
+(function(){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const fields=[];let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+function field(host,focus,avoid,opt){if(!host||!focus)return;const cv=document.createElement('canvas');cv.className='amb';cv.setAttribute('aria-hidden','true');host.insertBefore(cv,host.firstChild);
+  const F={host,cv,g:cv.getContext('2d'),focus,avoid:avoid.filter(Boolean),opt,P:[],vis:false,w:0,h:0,d:1,R:[]};fields.push(F);size(F);
+  new IntersectionObserver(e=>{F.vis=e[0].isIntersecting},{rootMargin:'100px'}).observe(host)}
+function rects(F){const hb=F.host.getBoundingClientRect();F.R=F.avoid.map(el=>{const b=el.getBoundingClientRect();return[b.left-hb.left-16,b.top-hb.top-8,b.right-hb.left+16,b.bottom-hb.top+8]});
+  const fb=F.focus.getBoundingClientRect();F.a={x:fb.left-hb.left+fb.width/2,y:fb.top-hb.top+fb.height/2,w:fb.width,h:fb.height}}
+const inside=(F,x,y)=>F.R.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3]);
+function size(F){const b=F.host.getBoundingClientRect();F.d=Math.min(devicePixelRatio||1,2);F.w=b.width;F.h=b.height;
+  F.cv.width=F.w*F.d;F.cv.height=F.h*F.d;F.cv.style.height=F.h+'px';rects(F);
+  const n=Math.round((F.w<700?.4:1)*F.opt.n);F.P=[];for(let i=0;i<n;i++)F.P.push(spawn(F,true))}
+function spawn(F,init){const a=F.a,sx=F.opt.sx?F.w*F.opt.sx:Math.max(a.w*.8,F.w*.36),sy=F.opt.sy;let x,y;
+  for(let k=0;k<20;k++){x=a.x+(r()*2-1)*sx;y=a.y+(r()+r()+r()-1.5)*sy;if(!inside(F,x,y))break}
+  return{x,y,vx:0,vy:0,s:.9+r()*1.2,al:F.opt.al[0]+r()*F.opt.al[1],hot:r()<.07,ph:r()*6.28,life:init?r():0}}
+function step(F,t,dt){const g=F.g,d=F.d;rects(F);g.clearRect(0,0,F.cv.width,F.cv.height);
+  for(const p of F.P){const ang=Math.sin(p.x*.004+t*.13+p.ph)*1.4+Math.cos(p.y*.006-t*.1)*1.2;
+    p.vx+=(Math.cos(ang)*9-p.vx)*dt*.8;p.vy+=(Math.sin(ang)*5-p.vy)*dt*.8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life+=dt/(16+p.ph*2);
+    if(p.life>1||p.x<-10||p.x>F.w+10||p.y<-10||p.y>F.h+10)Object.assign(p,spawn(F,false));
+    const hid=inside(F,p.x,p.y),fade=Math.min(1,p.life*5,(1-p.life)*5),edge=Math.min(1,p.x/60,(F.w-p.x)/60,p.y/30,(F.h-p.y)/30);
+    p.k=(p.k===undefined?1:p.k)+((hid?0:1)-(p.k===undefined?1:p.k))*Math.min(1,dt*4);
+    g.globalAlpha=Math.max(0,p.al*fade*edge*p.k);g.fillStyle=p.hot?'#e2531c':'#15140f';g.fillRect(p.x*d,p.y*d,p.s*d,p.s*d)}}
+const hero=document.querySelector('.hero');
+if(hero){const w=hero.querySelector('.wrap');field(hero,hero.querySelector('.kicker'),[...w.querySelectorAll('.kicker,h1,.lead,.actions')],{n:150,sy:38,sx:.5,al:[.2,.34]})}
+const qs=document.getElementById('quote');
+if(qs){const w=qs.querySelector('.wrap');field(qs,w,[...w.children],{n:90,sy:240,al:[.14,.26]})}
+if(!fields.length)return;
+let last=performance.now(),acc=0;
+(function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;if(acc>1/30&&!document.hidden){fields.forEach(F=>F.vis&&step(F,now/1000,acc));acc=0}requestAnimationFrame(loop)})(last);
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>fields.forEach(size),150)});
 })();

@@ -531,7 +531,7 @@ const SQL=[[.4,.2,0],[.4,-.2,PI],[-.4,.2,PI],[-.4,-.2,0]],SU=.35,SD=.37;
 function sIK(fx,fy){const d=Math.min(Math.hypot(fx,fy),SU+SD-.001),kn=PI-Math.acos((SU*SU+SD*SD-d*d)/(2*SU*SD)),a=Math.atan2(fx,-fy)-Math.acos((SU*SU+d*d-SD*SD)/(2*SU*d));return[a,kn]}
 const spotBot=build([
  // body shell, outlines, faces
- [1,G.sel([0,0,0],[.5,.085,.155],.9),4.2],[1,G.edges([0,0,0],[1.0,.17,.31]),2.2],
+ [1,G.sel([0,0,0],[.5,.085,.155],.9),2.8],[1,G.edges([0,0,0],[1.0,.17,.31]),2.4],
  [1,G.frame([.515,-.005,0],.12,.26,'yz'),.7],[1,G.frame([-.515,-.005,0],.12,.26,'yz'),.5],
  [1,G.frame([0,0,.158],.74,.1,'xy'),.7],[1,G.frame([0,0,-.158],.74,.1,'xy'),.7],
  ...[.07,-.07].map(z=>[1,G.sph([.53,-.015,z],.022),.25]),[1,G.sph([0,-.01,.162],.02),.15],[1,G.sph([0,-.01,-.162],.02),.15],
@@ -543,7 +543,7 @@ const spotBot=build([
  ['p',(t,a,b,c,M)=>{const sw=S(t*1.1)*.75,r=.45+1.25,an=sw,o=ap(M[10],0,.06,0),e=[o[0]+.2+C(an)*r,-1.597,o[2]+S(an)*r];return[o[0]+(e[0]-o[0])*a,o[1]+(e[1]-o[1])*a,o[2]+(e[2]-o[2])*a]},.25],
  // legs
  ...SQL.flatMap((q,k)=>[[2+k*2,G.ell([0,0,0],.075,.075,.06),1],[2+k*2,G.ring([0,0,q[1]>0?.06:-.06],.07,.003,'xy'),.25],
-   [2+k*2,G.sel([0,-SU/2,0],[.05,SU/2+.02,.038],.85),1.9],[2+k*2,G.line([.052,-.03,0],[.046,-SU+.02,0],.003),.2],
+   [2+k*2,G.sel([0,-SU/2,0],[.05,SU/2+.02,.038],.85),1.3],[2+k*2,G.line([.052,-.03,0],[.046,-SU+.02,0],.003),.2],
    [3+k*2,G.sph([0,0,0],.038),.35],[3+k*2,G.tap([0,0,0],[0,-SD,0],.026,.017),1.1],[3+k*2,G.sph([0,-SD-.015,0],.038),.45]]),
  // site props: cone, rebar
  [0,G.tap([.98,-1.6,.5],[.98,-1.28,.5],.075,.012),.55],[0,G.frame([.98,-1.598,.5],.2,.2),.25],[0,G.ring([.98,-1.45,.5],.045,.002),.12],
@@ -636,7 +636,7 @@ pcbBot=build([
 
 
 }
-const robots=[armBot,forkBot2,scaraBot2,amrBot2,podBot,mmBot,tugBot2,delivBot,deltaBot2,humBot2,wheelBot2,quadBot2,washBot,droneBot,satBot];
+const robots=[armBot,forkBot2,scaraBot2,amrBot2,podBot,mmBot,tugBot2,delivBot,deltaBot2,humBot2,wheelBot2,spotBot,washBot,droneBot,satBot];
 return{robots,pcbBot,skin,named:{arm:armBot,fork:forkBot2,scara:scaraBot2,amr:amrBot2,pod:podBot,mm:mmBot,tug:tugBot2,deliv:delivBot,delta:deltaBot2,hum:humBot2,wheel:wheelBot2,quad:quadBot2,spot:spotBot,dc:dcBot,ec:ecBot,wash:washBot,drone:droneBot,sat:satBot,pcb:pcbBot}};
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,narrow=innerWidth<760;
@@ -694,7 +694,7 @@ function go(i){i=(i+robots.length)%robots.length;if(i===ri&&!morphing)return;if(
 const pv=document.getElementById('prevBot'),nx=document.getElementById('nextBot');
 pv&&(pv.onclick=()=>{go((morphing?rn:ri)-1)});nx&&(nx.onclick=()=>{go((morphing?rn:ri)+1)});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5},{passive:true});
-const YAW=[0,-.25,0,0,.3,0,0,.2,0,0,0,0,0,0,0];let yaw=0;
+const YAW=[0,-.25,0,.5,.3,0,0,.2,0,0,0,.45,0,0,0];let yaw=0;
 function draw(){group.rotation.y=.55+rot+yaw;renderer.render(scene,camera)}
 function frame(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tm+=dt;
   if(!morphing&&!paused&&tm>HOLD)go(ri+1);
