@@ -254,3 +254,6 @@ canvas.amb{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index
 .row .meta b{margin-bottom:6px}
 .res{text-align:center!important}
 .hero .kicker{width:max-content;max-width:100%}
+/* two plain sections in a row share one gap instead of two */
+main>section:not(.band):not(.qsec):not(.hero):not(.dark):not(.phero)+section:not(.band):not(.qsec):not(.dark){padding-top:clamp(28px,4vw,56px)}
+main>section:not(.band):not(.qsec):not(.hero):not(.dark):has(+section:not(.band):not(.qsec):not(.dark)){padding-bottom:clamp(40px,5vw,72px)}
