@@ -258,3 +258,57 @@ canvas.amb{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index
 /* two plain sections in a row share one gap instead of two */
 main>section:not(.band):not(.qsec):not(.hero):not(.dark):not(.phero)+section:not(.band):not(.qsec):not(.dark){padding-top:clamp(28px,4vw,56px)}
 main>section:not(.band):not(.qsec):not(.hero):not(.dark):has(+section:not(.band):not(.qsec):not(.dark)){padding-bottom:clamp(40px,5vw,72px)}
+/* ---------- phones: tighter rhythm, swipe rows instead of tall stacks ---------- */
+@media (max-width:600px){
+  section{padding:60px 0}
+  .shead{margin-bottom:32px}
+  .shead h2{font-size:clamp(28px,8.2vw,34px);line-height:1.08;letter-spacing:-.02em}
+  .shead .lead{margin-top:12px;font-size:16.5px;line-height:1.5}
+  main>section:not(.band):not(.qsec):not(.hero):not(.dark):not(.phero)+section:not(.band):not(.qsec):not(.dark){padding-top:20px}
+  /* swipe rows: coverage areas and industries become one scrollable row of chips, edge to edge */
+  .cv-list,.in-list{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;margin:0 -20px 18px;padding:2px 20px 6px;scroll-padding-inline:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .cv-list::-webkit-scrollbar,.in-list::-webkit-scrollbar,.tiles::-webkit-scrollbar{display:none}
+  .cv-b,.in-b{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
+  .cv-b{padding:10px 16px;border-radius:999px;border-color:var(--rule2)}
+  .cv-b b{font-size:14.5px;font-weight:500}.cv-b span{display:none}
+  .cv-b[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}.cv-b[aria-pressed=true] b{color:var(--paper)}
+  .cv{gap:0}
+  /* robot tiles: a swipeable card row with the next card peeking */
+  .tiles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;gap:12px;border:0;margin:0 -20px;padding:0 20px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tile{flex:0 0 84%;scroll-snap-align:center;border:1px solid var(--rule);border-radius:14px;padding:26px 20px 22px;background:var(--card)}
+  .tile canvas.mini{height:150px;margin-bottom:6px}
+  .tile p{font-size:15px}
+  .tdots{display:flex;justify-content:center;gap:6px;margin-top:14px}
+  .tdots i{width:6px;height:6px;border-radius:50%;background:var(--rule2);transition:background .2s,width .2s}
+  .tdots i.on{background:var(--ink);width:18px;border-radius:3px}
+  /* quote card: full-width options, one decision per row */
+  .chips{display:grid;grid-template-columns:1fr;gap:8px}
+  .chip{width:100%;padding:14px 18px}
+  /* footer: brand on its own row, link columns beneath */
+  .fgrid{grid-template-columns:1fr 1fr;gap:30px 20px}
+  .fgrid>div:first-child{grid-column:1/-1}
+  .fgrid a{overflow-wrap:anywhere}
+  .qhead .lead{margin-top:12px}
+}
+/* footer email: one line, under the brand */
+.fgrid .fmail{display:inline-block;margin-top:18px;white-space:nowrap;color:var(--paper);font-size:15px;border-bottom:1px solid #4a463e;padding-bottom:2px}
+.fgrid .fmail:hover{border-color:var(--paper)}
+/* footer: every column centred */
+.fgrid{text-align:center}
+.fgrid>div{display:flex;flex-direction:column;align-items:center}
+.fgrid p{margin-left:auto;margin-right:auto}
+.fgrid ul{justify-items:center}
+.fgrid .logo{justify-content:center}
+.foot-b,.fbot,footer .legal{text-align:center}
+.legal{justify-content:center;flex-direction:column;align-items:center;gap:8px}
+/* glossary on phones: search and category share one row, letters in one swipeable row */
+@media (max-width:600px){
+  body .gtools{padding:10px 0;top:68px}
+  body .gtools .wrap{flex-wrap:nowrap;gap:8px}
+  body .gtools input{flex:1 1 auto;min-width:0;width:auto;height:42px;font-size:16px;padding:0 14px}
+  body .gtools select{flex:0 0 40%;min-width:0;height:42px;font-size:14px;padding:0 10px}
+  body .az{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:0 20px;margin-top:12px;gap:4px;scroll-padding-inline:20px}
+  body .az::-webkit-scrollbar{display:none}
+  body .az a{flex:0 0 auto;width:36px;height:36px;border:1px solid var(--rule);border-radius:999px}
+}

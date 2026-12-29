@@ -244,12 +244,12 @@ setTimeout(()=>{if(H.classList.contains('intro')&&!cv)end()},6000);
 })();
 
 /* replay intro: clicking the Hardsurance logo anywhere rebuilds it from particles on the home page */
-document.addEventListener('click',e=>{const a=e.target.closest('a.logo');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();location.href='index.html?intro=1'});
+document.addEventListener('click',e=>{const a=e.target.closest('a.logo');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();location.href='/?intro=1'});
 
 /* what's covered + industries switchers */
 (function(){
 const sw=(btnSel,panSel,extra)=>{const bs=[...document.querySelectorAll(btnSel)],ps=[...document.querySelectorAll(panSel)];
-  bs.forEach((b,i)=>b.addEventListener('click',()=>{bs.forEach((x,j)=>x.setAttribute('aria-pressed',j===i));ps.forEach((p,j)=>p.classList.toggle('on',j===i));extra&&extra(i);window.dispatchEvent(new Event('hs-relayout'))}))};
+  bs.forEach((b,i)=>b.addEventListener('click',()=>{const L=b.parentElement;if(L.scrollWidth>L.clientWidth+2)L.scrollTo({left:b.offsetLeft-L.offsetLeft-(L.clientWidth-b.offsetWidth)/2,behavior:'smooth'});bs.forEach((x,j)=>x.setAttribute('aria-pressed',j===i));ps.forEach((p,j)=>p.classList.toggle('on',j===i));extra&&extra(i);window.dispatchEvent(new Event('hs-relayout'))}))};
 sw('.cv-b','.cv-p',i=>document.querySelectorAll('.cv-c').forEach((c,j)=>c.classList.toggle('on',j===i)));
 sw('.in-b','.in-p');
 })();
@@ -266,16 +266,17 @@ function rects(F){const hb=F.host.getBoundingClientRect();F.R=F.avoid.map(el=>{c
 const inside=(F,x,y)=>F.R.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3]);
 function size(F){const b=F.host.getBoundingClientRect();F.d=Math.min(devicePixelRatio||1,2);F.w=b.width;F.h=b.height;
   F.cv.width=F.w*F.d;F.cv.height=F.h*F.d;F.cv.style.height=F.h+'px';rects(F);
-  const n=Math.round((F.w<700?.4:1)*F.opt.n);F.P=[];for(let i=0;i<n;i++)F.P.push(spawn(F,true))}
+  const n=Math.round((F.w<700?.3:1)*F.opt.n);F.P=[];for(let i=0;i<n;i++)F.P.push(spawn(F,true))}
 function spawnS(F,init){const a=F.a,side=r()<.5?-1:1,band=a.h*.9+6;const x=init?(side<0?r()*(a.x-a.w/2):a.x+a.w/2+r()*(F.w-a.x-a.w/2)):(side<0?-6:F.w+6);
   return{x,y:a.y+(r()+r()+r()-1.5)*band,vx:-side*(14+r()*22),vy:0,s:.9+r()*1.3,al:.22+r()*.4,hot:r()<.09,ph:r()*6.28,life:.5,stream:1,y0:0}}
-function spawn(F,init){if(F.opt.stream&&r()<F.opt.stream)return spawnS(F,init);const a=F.a,sx=F.opt.sx?F.w*F.opt.sx:Math.max(a.w*.8,F.w*.36),sy=F.opt.sy;let x,y;
+function spawn(F,init){if(F.opt.stream&&!(F.a&&F.a.w>F.w*.66)&&r()<F.opt.stream)return spawnS(F,init);const a=F.a,sx=F.opt.sx?F.w*F.opt.sx:Math.max(a.w*.8,F.w*.36),sy=F.opt.sy;let x,y;
   for(let k=0;k<20;k++){x=a.x+(r()*2-1)*sx;y=a.y+(r()+r()+r()-1.5)*sy;if(!inside(F,x,y))break}
   return{x,y,vx:0,vy:0,s:.9+r()*1.2,al:F.opt.al[0]+r()*F.opt.al[1],hot:r()<.07,ph:r()*6.28,life:init?r():0}}
 function step(F,t,dt){const g=F.g,d=F.d;rects(F);g.clearRect(0,0,F.cv.width,F.cv.height);
-  for(const p of F.P){if(p.stream){const a=F.a,dx=Math.abs(p.x-a.x)-a.w/2,near=Math.max(0,Math.min(1,dx/120));p.x+=p.vx*dt*(.35+.65*near);p.y+=Math.sin(t*1.3+p.ph+p.x*.02)*dt*4;
+  const wide=F.a.w>F.w*.66;
+  for(const p of F.P){if(p.stream&&wide){Object.assign(p,spawn(F,false),{stream:0});continue}if(p.stream){const a=F.a,dx=Math.abs(p.x-a.x)-a.w/2,near=Math.max(0,Math.min(1,dx/120));p.x+=p.vx*dt*(.35+.65*near);p.y+=Math.sin(t*1.3+p.ph+p.x*.02)*dt*4;
       if(dx<4||p.x<-10||p.x>F.w+10){Object.assign(p,spawnS(F,false));continue}
-      const edge=Math.min(1,p.x/80,(F.w-p.x)/80);g.globalAlpha=Math.max(0,p.al*edge*Math.min(1,dx/40));g.fillStyle=p.hot?'#e2531c':'#15140f';g.fillRect(p.x*d,p.y*d,p.s*d,p.s*d);continue}
+      const edge=Math.min(1,p.x/80,(F.w-p.x)/80);if(inside(F,p.x,p.y))continue;g.globalAlpha=Math.max(0,p.al*edge*Math.min(1,dx/40));g.fillStyle=p.hot?'#e2531c':'#15140f';g.fillRect(p.x*d,p.y*d,p.s*d,p.s*d);continue}
     const ang=Math.sin(p.x*.004+t*.13+p.ph)*1.4+Math.cos(p.y*.006-t*.1)*1.2;
     p.vx+=(Math.cos(ang)*9-p.vx)*dt*.8;p.vy+=(Math.sin(ang)*5-p.vy)*dt*.8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life+=dt/(16+p.ph*2);
     if(p.life>1||p.x<-10||p.x>F.w+10||p.y<-10||p.y>F.h+10)Object.assign(p,spawn(F,false));
@@ -294,3 +295,9 @@ let last=performance.now(),acc=0;
 (function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;if(acc>1/30&&!document.hidden){fields.forEach(F=>F.vis&&step(F,now/1000,acc));acc=0}requestAnimationFrame(loop)})(last);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>fields.forEach(size),150)});
 })();
+
+/* phones: dots under swipeable robot tiles */
+(function(){const mq=matchMedia('(max-width:600px)');document.querySelectorAll('.tiles').forEach(T=>{const cards=[...T.children];if(cards.length<2)return;
+  const D=document.createElement('div');D.className='tdots';D.setAttribute('aria-hidden','true');cards.forEach(()=>D.appendChild(document.createElement('i')));T.after(D);
+  const upd=()=>{D.style.display=mq.matches?'':'none';if(!mq.matches)return;const c=T.scrollLeft+T.clientWidth/2;let bi=0,bd=1e9;cards.forEach((e,i)=>{const m=e.offsetLeft-T.offsetLeft+e.offsetWidth/2,dd=Math.abs(m-c);if(dd<bd){bd=dd;bi=i}});[...D.children].forEach((x,i)=>x.classList.toggle('on',i===bi))};
+  T.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()})})();
