@@ -4,7 +4,7 @@ const pop=document.getElementById('qpop'),cv=document.getElementById('qpopCv'),c
 const reduceM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ctx=cv.getContext('2d');let P=[],d=1,t0=0,raf=0,phase=0,lastFocus=null,shown=false;
 let sd=11;const r2=()=>(sd=(sd*16807)%2147483647)/2147483647;
-const FORM_AT=2.6,FLY=1.35;
+const FORM_AT=1.75,FLY=1.0;
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 /* draw a silhouette of the card exactly where it sits, then sample it */
 function silhouette(){const s=innerWidth<700?1:.75,W=Math.ceil(innerWidth*s),H=Math.ceil(innerHeight*s),o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');c.scale(s,s);
@@ -23,10 +23,10 @@ function silhouette(){const s=innerWidth<700?1:.75,W=Math.ceil(innerWidth*s),H=M
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=(y*W+x)*4;if(im[k+3]<90)continue;const px=[x/s,y/s];if(im[k]>200&&im[k+1]<80)hot.push(px);else if(im[k]<120)ink.push(px)}
   return{ink,hot,cr}}
 function build(){d=Math.min(devicePixelRatio,2);cv.width=innerWidth*d;cv.height=innerHeight*d;const S=silhouette(),small=innerWidth<700;
-  const nInk=Math.min(S.ink.length,small?3800:6200),nHot=Math.min(S.hot.length,small?700:1000),nFrame=small?700:1100;P=[];
+  const nInk=Math.min(S.ink.length,small?2600:4200),nHot=Math.min(S.hot.length,small?500:800),nFrame=small?600:1000;P=[];
   const pick=(arr,n,type)=>{for(let i=0;i<n;i++){const t=arr[Math.floor(r2()*arr.length)];P.push(mk(t[0]+(r2()-.5)*.6,t[1]+(r2()-.5)*.6,type))}};
   const mk=(tx,ty,type)=>{const side=Math.floor(r2()*4),sx=side===0?-30:side===1?innerWidth+30:r2()*innerWidth,sy=side<2?r2()*innerHeight:side===2?-30:innerHeight+30;
-    return{tx,ty,sx,sy,type,del:r2()*.4,a:type==='frame'?.35+r2()*.4:.55+r2()*.4,vx:0,vy:0,ph:r2()*6.28}};
+    return{tx,ty,sx,sy,type,del:r2()*.3,a:type==='frame'?.35+r2()*.4:.55+r2()*.4,vx:0,vy:0,ph:r2()*6.28}};
   pick(S.ink,nInk,'ink');pick(S.hot,nHot,'hot');
   const c=S.cr;for(let i=0;i<nFrame;i++){const off=r2()<.6?12:22,X=c.left-off,Y=c.top-off,Wd=c.width+off*2,Hd=c.height+off*2,L=2*(Wd+Hd);let s=r2()*L,x,y;
     if(s<Wd){x=X+s;y=Y}else if((s-=Wd)<Hd){x=X+Wd;y=Y+s}else if((s-=Hd)<Wd){x=X+Wd-s;y=Y+Hd}else{s-=Wd;x=X;y=Y+Hd-s}P.push(mk(x,y,'frame'))}}
@@ -41,17 +41,17 @@ function draw(t){ctx.clearRect(0,0,cv.width,cv.height);const fadeTxt=phase===1?M
 let fadeOut=0;
 function loop(now){const t=(now-t0)/1000;draw(t);
   if(phase===1&&t>FORM_AT&&!pop.classList.contains('ready')){pop.classList.add('ready');const f=card.querySelector('select');f&&f.focus({preventScroll:true})}
-  if(phase===1&&t>FORM_AT+.6){draw(t);return}  /* hold: only the particle frame stays */
+  if(phase===1&&t>FORM_AT+.6){if(!P.done){P=P.filter(p=>p.type==='frame');P.done=1}idle=setTimeout(()=>{raf=requestAnimationFrame(loop)},33);return}  /* hold: the particle frame keeps breathing around the live form */
   if(phase===2&&t>.72){finish();return}
   raf=requestAnimationFrame(loop)}
 let idle=0;
-function finish(){pop.hidden=true;pop.classList.remove('on','ready');phase=0;document.documentElement.style.overflow='';cancelAnimationFrame(idle);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
+function finish(){pop.hidden=true;pop.classList.remove('on','ready');phase=0;document.documentElement.style.overflow='';clearTimeout(idle);cancelAnimationFrame(raf);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
 async function show(force){if((shown&&!force)||phase||window.__qpopDone)return;if(document.querySelector('.sheet.open,.sheet.on'))return;shown=true;
   lastFocus=document.activeElement;pop.hidden=false;document.documentElement.style.overflow='hidden';
   try{await document.fonts.ready}catch(e){}
   build();phase=1;t0=performance.now();requestAnimationFrame(()=>pop.classList.add('on'));
   if(reduceM){pop.classList.add('ready');draw(FORM_AT+1)}else raf=requestAnimationFrame(loop)}
-function hide(){if(phase!==1)return;cancelAnimationFrame(raf);fadeOut=pop.classList.contains('ready')?0:1;pop.classList.remove('ready');phase=2;t0=performance.now();
+function hide(){if(phase!==1)return;cancelAnimationFrame(raf);clearTimeout(idle);fadeOut=pop.classList.contains('ready')?0:1;pop.classList.remove('ready');phase=2;t0=performance.now();
   P.forEach(p=>{const dx=p.tx-innerWidth/2,dy=p.ty-innerHeight/2,l=Math.hypot(dx,dy)||1;p.vx=dx/l*(.6+Math.random()*.8);p.vy=dy/l*(.6+Math.random()*.8)});
   if(reduceM){finish();return}raf=requestAnimationFrame(loop)}
 document.getElementById('qpopX').onclick=hide;document.getElementById('qpopNo').onclick=hide;

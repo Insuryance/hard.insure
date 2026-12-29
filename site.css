@@ -183,10 +183,10 @@ footer{background:var(--ink);color:#b8b3a6;padding:80px 0 36px;font-size:15px}
 /* particle pop-up */
 .qpop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px}
 .qpop[hidden]{display:none!important}
-.qpop::before{content:"";position:absolute;inset:0;background:rgba(244,242,236,.93);opacity:0;transition:opacity .5s}
+.qpop::before{content:"";position:absolute;inset:0;background:rgba(244,242,236,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .5s}
 .qpop.on::before{opacity:1}
 #qpopCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.qpop-card{position:relative;width:min(520px,100%);background:rgba(251,250,246,.9);border-radius:16px;padding:54px 40px 34px;text-align:center;opacity:0;transition:opacity .45s}
+.qpop-card{position:relative;width:min(520px,100%);background:#fbfaf6;box-shadow:0 24px 60px -30px rgba(21,20,15,.35);border-radius:16px;padding:54px 40px 34px;text-align:center;opacity:0;transition:opacity .45s}
 .qpop.ready .qpop-card{opacity:1}
 .qpop-x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--rule2);background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--ink)}
 .qpop-eye{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
