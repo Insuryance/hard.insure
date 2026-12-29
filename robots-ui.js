@@ -326,7 +326,7 @@ const amrRack=()=>{const out=[],RZ=-1.18,RD=.5,RH=1.55,Y0=-1.6;
  return out};
 const amrBot2=build([...amrRack(),
  /* chassis: outlined shell, skirt, top lip, corner bumpers */
- [1,G.edges([0,.27,0],[1.3,.3,.86]),1.6],[1,G.sel([0,.27,0],[.66,.16,.44],.85),1.4],[1,G.poly(rrect(1.36,.92,.14),.12),1],[1,G.poly(rrect(1.36,.92,.14),.42),1],
+ [1,G.edges([0,.27,0],[1.3,.3,.86]),1.5],[1,G.sel([0,.27,0],[.66,.16,.44],.85),.55],[1,G.poly(rrect(1.36,.92,.14),.12),1],[1,G.poly(rrect(1.36,.92,.14),.42),1],
  ...[[.62,.4],[-.62,.4],[.62,-.4],[-.62,-.4]].map(([x,z])=>[1,G.edges([x,.2,z],[.12,.14,.12]),.25]),
  /* side vents and service panels */
  ...[.43,-.43].flatMap(z=>[[1,G.frame([.2,.27,z],.4,.16,'xy'),.25],...[0,1,2,3,4,5].map(i=>[1,G.line([.04+i*.065,.21,z],[.04+i*.065,.33,z],.003),.06]),[1,G.frame([-.32,.27,z],.36,.18,'xy'),.2]]),
@@ -343,7 +343,7 @@ const amrBot2=build([...amrRack(),
  [1,G.tap([-.6,.51,-.36],[-.6,.51,.36],.035),.3],[1,G.edges([0,.58,.41],[1.2,.1,.02]),.25],[1,G.edges([0,.58,-.41],[1.2,.1,.02]),.25],
  [1,G.edges([.6,.6,.38],[.04,.08,.04]),.05],[1,G.edges([.6,.6,-.38],[.04,.08,.04]),.05],
  /* tote with handle slots, lid lines and contents */
- [1,G.edges([-.05,.73,0],[.62,.34,.46]),1],[1,G.obox([-.05,.73,0],[.62,.34,.46]),.6],[1,G.frame([-.05,.86,.231],.14,.04,'xy'),.08],[1,G.frame([-.05,.86,-.231],.14,.04,'xy'),.08],
+ [1,G.edges([-.05,.73,0],[.62,.34,.46]),.9],[1,G.obox([-.05,.73,0],[.62,.34,.46]),.25],[1,G.frame([-.05,.86,.231],.14,.04,'xy'),.08],[1,G.frame([-.05,.86,-.231],.14,.04,'xy'),.08],
  [1,G.frame([-.05,.62,0],.6,.44),.2],[1,G.edges([-.18,.66,0],[.22,.16,.3]),.3],[1,G.edges([.08,.64,.08],[.18,.12,.2]),.25],
  /* castors */
  ...[[.5,.36],[.5,-.36],[-.5,.36],[-.5,-.36]].map(([x,z])=>[1,G.ring([x,.05,z],.05,.004,'xy'),.12]),
@@ -560,7 +560,6 @@ const spotBot=build([
  ...[[-.9,-.95],[.3,-.95],[-.9,-1.45],[.3,-1.45]].map(([x,z])=>[0,G.line([x,-1.6,z],[x,-.05,z],.003),.6]),
  ...[-1.6,-1.08,-.56,-.05].flatMap(y=>[[0,G.line([-.9,y,-.95],[.3,y,-.95],.003),.5],[0,G.line([-.9,y,-1.45],[.3,y,-1.45],.002),.28],[0,G.line([-.9,y,-.95],[-.9,y,-1.45],.002),.08],[0,G.line([.3,y,-.95],[.3,y,-1.45],.002),.08]]),
  [0,G.line([-.9,-1.6,-.95],[.3,-1.08,-.95],.002),.16],[0,G.line([-.9,-1.08,-.95],[.3,-.56,-.95],.002),.16],[0,G.panel([-.3,-1.07,-1.2],1.2,.5),.12],[0,G.panel([-.3,-.55,-1.2],1.2,.5),.08],
- ...[-1.5,-1.0,-.5,0,.5,1.0,1.5].map(x=>[0,G.line([x,-1.6,1.05],[x,-1.3,1.05],.003),.12]),[0,G.line([-1.5,-1.32,1.05],[1.5,-1.32,1.05],.003),.5],[0,G.line([-1.5,-1.42,1.05],[1.5,-1.42,1.05],.003),.4],
  // site props: cone, rebar
  [0,G.tap([.98,-1.6,.5],[.98,-1.28,.5],.075,.012),.55],[0,G.frame([.98,-1.598,.5],.2,.2),.25],[0,G.ring([.98,-1.45,.5],.045,.002),.12],
  ...[0,1,2,3,4].map(i=>[0,G.line([-1.15,-1.585+(i%2)*.016,-.52-i*.035],[-.25,-1.585+(i%2)*.016,-.52-i*.035],.002),.14]),
@@ -788,10 +787,17 @@ function callouts(){const L=canvas.clientWidth<560?null:CO[ri];const a=(!morphin
   const bx=coBox,cx=(bx.x0+bx.x1)/2;pts.sort((p,q)=>p.x-q.x);const half=Math.ceil(pts.length/2);
   const sides={L:pts.slice(0,pts.length-half).sort((p,q)=>p.y-q.y),R:pts.slice(pts.length-half).sort((p,q)=>p.y-q.y)};
   if(sides.L.length===0&&sides.R.length>2){sides.L=sides.R.splice(0,Math.floor(sides.R.length/2))}
-  let h='';const fs=W<900?9.5:10.5,cw=fs*.62,gap=fs*2.3,pad=W<900?14:26;
+  let h='';const fs=W<900?9.5:10.5,cw=fs*.7,gap=fs*2.3,pad=W<900?14:26;
+  const need=sd=>sides[sd].length?Math.max(...sides[sd].map(p=>p.name.length*cw))+pad+18:0,roomL=bx.x0-ox,roomR=ox+W-bx.x1;
+  if(roomL<need('L')||roomR<need('R')){/* not enough white space at the sides: set the labels in a row above the scene */
+    const P=pts.slice().sort((p,q)=>p.x-q.x),n=P.length,top=Math.max(oy+16,bx.y0-24),span=Math.min(W-40,Math.max(bx.x1-bx.x0,n*120)),x0=ox+W/2-span/2;
+    P.forEach((p,i)=>{const lx=n===1?ox+W/2:x0+span*i/(n-1),ly=top-(i%2)*(fs*1.9);
+      h+=`<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#fff" stroke="#e2531c" stroke-width="1.6"/><path d="M${p.x} ${p.y-3} L${lx} ${ly+6}" fill="none" stroke="#e2531c" stroke-width="1" stroke-opacity=".85"/>`+
+        `<text x="${lx}" y="${ly}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${fs}" letter-spacing=".08em" fill="#e2531c">${p.name.toUpperCase()}</text>`});
+    coSvg.style.opacity=a;coSvg.innerHTML=h;return}
   for(const sd of['L','R']){const P=sides[sd];if(!P.length)continue;const dir=sd==='L'?-1:1;
     const tw=Math.max(...P.map(p=>p.name.length*cw*1.08))+8;
-    let col=sd==='L'?bx.x0-pad:bx.x1+pad;col=sd==='L'?Math.max(col,ox+tw+8):Math.min(col,ox+W-tw-8);
+    let col=sd==='L'?bx.x0-pad:bx.x1+pad;col=sd==='L'?Math.max(col,ox+tw+14):Math.min(col,ox+W-tw-14);
     const top=Math.max(oy+10,bx.y0),bot=Math.min(oy+Hh-10,bx.y1),ys=P.map(p=>Math.min(bot,Math.max(top,p.y)));
     for(let i=1;i<ys.length;i++)ys[i]=Math.max(ys[i],ys[i-1]+gap);const over=ys[ys.length-1]-bot;if(over>0)for(let i=0;i<ys.length;i++)ys[i]-=over;for(let i=0;i<ys.length;i++)ys[i]=Math.max(ys[i],top+i*gap);
     P.forEach((p,i)=>{const ly=ys[i],ex=col-dir*12;

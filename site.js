@@ -262,18 +262,23 @@ const inside=(F,x,y)=>F.R.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3]);
 function size(F){const b=F.host.getBoundingClientRect();F.d=Math.min(devicePixelRatio||1,2);F.w=b.width;F.h=b.height;
   F.cv.width=F.w*F.d;F.cv.height=F.h*F.d;F.cv.style.height=F.h+'px';rects(F);
   const n=Math.round((F.w<700?.4:1)*F.opt.n);F.P=[];for(let i=0;i<n;i++)F.P.push(spawn(F,true))}
-function spawn(F,init){const a=F.a,sx=F.opt.sx?F.w*F.opt.sx:Math.max(a.w*.8,F.w*.36),sy=F.opt.sy;let x,y;
+function spawnS(F,init){const a=F.a,side=r()<.5?-1:1,band=a.h*.9+6;const x=init?(side<0?r()*(a.x-a.w/2):a.x+a.w/2+r()*(F.w-a.x-a.w/2)):(side<0?-6:F.w+6);
+  return{x,y:a.y+(r()+r()+r()-1.5)*band,vx:-side*(14+r()*22),vy:0,s:.9+r()*1.3,al:.22+r()*.4,hot:r()<.09,ph:r()*6.28,life:.5,stream:1,y0:0}}
+function spawn(F,init){if(F.opt.stream&&r()<F.opt.stream)return spawnS(F,init);const a=F.a,sx=F.opt.sx?F.w*F.opt.sx:Math.max(a.w*.8,F.w*.36),sy=F.opt.sy;let x,y;
   for(let k=0;k<20;k++){x=a.x+(r()*2-1)*sx;y=a.y+(r()+r()+r()-1.5)*sy;if(!inside(F,x,y))break}
   return{x,y,vx:0,vy:0,s:.9+r()*1.2,al:F.opt.al[0]+r()*F.opt.al[1],hot:r()<.07,ph:r()*6.28,life:init?r():0}}
 function step(F,t,dt){const g=F.g,d=F.d;rects(F);g.clearRect(0,0,F.cv.width,F.cv.height);
-  for(const p of F.P){const ang=Math.sin(p.x*.004+t*.13+p.ph)*1.4+Math.cos(p.y*.006-t*.1)*1.2;
+  for(const p of F.P){if(p.stream){const a=F.a,dx=Math.abs(p.x-a.x)-a.w/2,near=Math.max(0,Math.min(1,dx/120));p.x+=p.vx*dt*(.35+.65*near);p.y+=Math.sin(t*1.3+p.ph+p.x*.02)*dt*4;
+      if(dx<4||p.x<-10||p.x>F.w+10){Object.assign(p,spawnS(F,false));continue}
+      const edge=Math.min(1,p.x/80,(F.w-p.x)/80);g.globalAlpha=Math.max(0,p.al*edge*Math.min(1,dx/40));g.fillStyle=p.hot?'#e2531c':'#15140f';g.fillRect(p.x*d,p.y*d,p.s*d,p.s*d);continue}
+    const ang=Math.sin(p.x*.004+t*.13+p.ph)*1.4+Math.cos(p.y*.006-t*.1)*1.2;
     p.vx+=(Math.cos(ang)*9-p.vx)*dt*.8;p.vy+=(Math.sin(ang)*5-p.vy)*dt*.8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life+=dt/(16+p.ph*2);
     if(p.life>1||p.x<-10||p.x>F.w+10||p.y<-10||p.y>F.h+10)Object.assign(p,spawn(F,false));
     const hid=inside(F,p.x,p.y),fade=Math.min(1,p.life*5,(1-p.life)*5),edge=Math.min(1,p.x/60,(F.w-p.x)/60,p.y/30,(F.h-p.y)/30);
     p.k=(p.k===undefined?1:p.k)+((hid?0:1)-(p.k===undefined?1:p.k))*Math.min(1,dt*4);
     g.globalAlpha=Math.max(0,p.al*fade*edge*p.k);g.fillStyle=p.hot?'#e2531c':'#15140f';g.fillRect(p.x*d,p.y*d,p.s*d,p.s*d)}}
 const hero=document.querySelector('.hero');
-if(hero){const w=hero.querySelector('.wrap');field(hero,hero.querySelector('.kicker'),[...w.querySelectorAll('.kicker,h1,.lead,.actions')],{n:150,sy:38,sx:.5,al:[.2,.34]})}
+if(hero){const w=hero.querySelector('.wrap');field(hero,hero.querySelector('.kicker'),[...w.querySelectorAll('.kicker,h1,.lead,.actions')],{n:210,sy:46,sx:.5,al:[.16,.28],stream:.62})}
 const qs=document.getElementById('quote');
 if(qs&&innerWidth>=700){const w=qs.querySelector('.wrap');field(qs,w,[...w.children],{n:90,sy:240,al:[.14,.26]})}
 if(!fields.length)return;
