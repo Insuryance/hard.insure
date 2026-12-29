@@ -23,23 +23,33 @@
 .rc-eye{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--hot2);margin-bottom:14px}
 .rc-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;max-width:1040px;margin:0 auto;padding:64px 0 24px}
 .rc-stage canvas.mini{width:100%;max-width:none;height:clamp(280px,34vw,420px);margin:0}
-.plan{background:var(--ink);color:#f4f2ec;border-radius:20px;padding:34px 34px 28px;text-align:left;box-shadow:0 30px 60px -40px rgba(21,20,15,.5)}
-.plan .pl-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(244,242,236,.55)}
-.plan .pl-brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;letter-spacing:-.01em;margin:26px 0 4px}
-.plan .pl-brand i{width:26px;height:26px;border-radius:7px;border:1.5px dashed rgba(244,242,236,.5)}
-.plan .pl-sub{color:rgba(244,242,236,.6);font-size:14.5px}
-.plan ul{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid rgba(244,242,236,.14)}
-.plan li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid rgba(244,242,236,.1);font-size:15px}
-.plan li span{color:rgba(244,242,236,.55);font-family:var(--mono);font-size:12px}
-.plan .pl-foot{margin-top:20px;font-size:12.5px;color:rgba(244,242,236,.45)}
 .rc-caption{font-size:13px;color:var(--mute);text-align:center;margin-top:14px}
 .rc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:980px;margin:0 auto;border-top:1px solid var(--rule2)}
 .rc-grid>div{padding:34px 30px;border-bottom:1px solid var(--rule);text-align:center}
 .rc-grid>div:nth-child(odd){border-right:1px solid var(--rule)}
 .rc-grid h3{font-size:20px;margin-bottom:10px}.rc-grid p{color:var(--ink2);max-width:380px;margin:0 auto}
 @media (max-width:820px){.rc-stage{grid-template-columns:1fr;gap:28px;padding-top:40px}.rc-grid{grid-template-columns:1fr}.rc-grid>div:nth-child(odd){border-right:0}}
-</style>
-<header class="top"><div class="wrap">
+.plan{background:#fbfaf6;color:var(--ink);border:1px solid var(--rule);border-radius:20px;padding:26px 28px 22px;text-align:left;box-shadow:0 1px 0 rgba(21,20,15,.03),0 34px 70px -46px rgba(21,20,15,.45)}
+.plan .pl-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.plan .pl-head{display:flex;align-items:center;gap:14px;margin:20px 0 18px}
+.plan .pl-logo{flex:none;width:44px;height:44px;border-radius:11px;background:var(--ink);color:#f4f2ec;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.02em}
+.plan .pl-brand{font-size:21px;font-weight:650;letter-spacing:-.015em;line-height:1.15}
+.plan .pl-sub{color:var(--mute);font-size:13.5px;margin-top:3px}
+.plan .pl-on{margin-left:auto;flex:none;width:40px;height:24px;border-radius:20px;background:var(--hot);position:relative}
+.plan .pl-on i{position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.plan .pl-terms{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:rgba(21,20,15,.05);font-size:13px;text-align:center}
+.plan .pl-terms span{padding:8px 0;border-radius:9px;color:var(--ink2)}
+.plan .pl-terms .on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(21,20,15,.12)}
+.plan ul{list-style:none;margin:16px 0 0;padding:0}
+.plan li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
+.plan li svg{flex:none;width:17px;height:17px;color:var(--ink)}
+.plan li b{font-weight:450}
+.plan li span{margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.plan li.pl-opt svg,.plan li.pl-opt b{color:var(--mute)}
+.plan .pl-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;font-size:14px;color:var(--ink2)}
+.plan .pl-total b{font-weight:650;color:var(--ink)}
+.plan .pl-foot{margin-top:12px;font-size:12px;color:var(--mute)}
+</style><header class="top"><div class="wrap">
 <a class="logo" href="index.html" aria-label="Hardsurance home"><svg viewBox="0 0 512 390" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M256 44c30 76 72 118 148 148-76 30-118 72-148 148-30-76-72-118-148-148 76-30 118-72 148-148Z" stroke-width="26"/><path d="m118 245-53 53m329-53 53 53" stroke-width="26"/><circle cx="54" cy="310" r="22" stroke-width="22"/><circle cx="458" cy="310" r="22" stroke-width="22"/></g><circle cx="256" cy="256" r="34" fill="currentColor"/></svg>Hardsurance</a>
 <nav aria-label="Main"><a href="coverage.html">Coverage</a><a href="robocare.html" aria-current=page>RoboCare</a><a href="how-it-works.html">How it works</a><a href="robots.html">Robots</a><a href="platform.html">Platform</a><a href="glossary.html">Glossary</a></nav>
 <div class="end"><a class="btn" href="#quote" data-quote>Get a quote</a><button class="menu" aria-label="Menu" aria-expanded="false"><span></span><span></span></button></div>
@@ -51,13 +61,14 @@
 <p class="lead">A white-labelled protection plan that robot makers sell with every unit, the way AppleCare works for an iPhone. Your customers get cover for accidental damage and breakdown. You keep the brand, the relationship and the repairs.</p>
 <div class="actions"><a class="btn hot" href="#quote" data-quote>Talk to us about RoboCare</a><a class="go" href="#how">How it works</a></div>
 <div class="rc-stage">
-<canvas class="mini big" data-bot="mm" aria-hidden="true"></canvas>
+<canvas class="mini big" data-bot="care" data-yaw=".62" aria-hidden="true"></canvas>
 <div><div class="plan" aria-label="Example of a branded protection plan">
-<div class="pl-top"><span>Protection plan</span><span>Example</span></div>
-<div class="pl-brand"><i></i>Your Brand Care</div>
-<div class="pl-sub">For the robots your customers buy from you</div>
-<ul><li>Accidental damage<span>Included</span></li><li>Breakdown after warranty<span>Included</span></li><li>Sensors and end effectors<span>Included</span></li><li>Repair in your service network<span>Included</span></li><li>Replacement unit<span>Optional</span></li></ul>
-<p class="pl-foot">Plan terms are set with each maker. Underwritten through a licensed insurer.</p>
+<div class="pl-top"><span>Add protection</span><span>Example</span></div>
+<div class="pl-head"><span class="pl-logo" aria-hidden="true">YB</span><div><div class="pl-brand">Your Brand Care</div><div class="pl-sub">For the robot in this order</div></div><span class="pl-on" role="img" aria-label="Selected"><i></i></span></div>
+<div class="pl-terms" aria-label="Plan term"><span>1 year</span><span class="on">3 years</span><span>5 years</span></div>
+<ul><li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m5 8.2 2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Accidental damage</b><span>Included</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m5 8.2 2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Breakdown after warranty</b><span>Included</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m5 8.2 2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Sensors and end effectors</b><span>Included</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="m5 8.2 2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Repair in your service network</b><span>Included</span></li><li class="pl-opt"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/><path d="M8 5v6M5 8h6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><b>Replacement unit</b><span>Optional</span></li></ul>
+<div class="pl-total"><span>Plan price</span><b>Set with each maker</b></div>
+<p class="pl-foot">Underwritten through a licensed insurer. Your brand on every document.</p>
 </div><p class="rc-caption">How a plan could appear in your quote or checkout.</p></div>
 </div></div></section><section><div class="wrap"><div class="shead fade"><h2>What a RoboCare plan covers</h2><p class="lead">Each plan is built for one product line. These are the parts most makers start with.</p></div><div class="rc-grid"><div class="fade"><h3>Accidental damage</h3><p>Drops, collisions and impact damage that happen in normal use, at the customer’s site or in transit between sites.</p></div><div class="fade"><h3>Breakdown after warranty</h3><p>Mechanical and electrical failure once the manufacturer’s warranty has ended, for the term of the plan.</p></div><div class="fade"><h3>Sensors and end effectors</h3><p>Cameras, lidar, grippers and tools: the parts that take knocks first and cost the most to replace in the field.</p></div><div class="fade"><h3>Repair, replacement and logistics</h3><p>Repairs routed through your own service network, with a replacement unit when a repair is not practical.</p></div></div></div></section><section class="band" id="how"><div class="wrap"><div class="shead fade"><h2>How it works for robot makers</h2></div><div class="steps"><div class="fade"><span class="n">01</span><h3>Design the plan</h3><p>We set terms, durations and excesses with you, built around your product, your failure data and your service network.</p></div><div class="fade"><span class="n">02</span><h3>Sell it under your brand</h3><p>Offer the plan with every unit: in your quotes, at checkout or through your customer portal, under your name.</p></div><div class="fade"><span class="n">03</span><h3>We carry the insurance</h3><p>Plans are underwritten through a licensed insurer. We assess claims and send approved repairs to your service team.</p></div></div></div></section><section><div class="wrap"><div class="shead fade"><h2>Why makers offer it</h2></div><div class="rc-grid"><div class="fade"><h3>A new line of revenue</h3><p>Protection is sold with each unit, so it grows with your installed base rather than with one-off service calls.</p></div><div class="fade"><h3>Fewer stalled purchases</h3><p>Customers buying their first robot get a clear answer to “what if it breaks?” before they sign.</p></div><div class="fade"><h3>Repairs stay with you</h3><p>Approved work goes to your technicians and your parts, not to a third-party repair shop.</p></div><div class="fade"><h3>Better product data</h3><p>Claims show which parts fail, where and why, feeding straight back to your hardware team.</p></div></div></div></section><section class="band"><div class="wrap"><div class="shead fade"><h2>RoboCare questions</h2></div><div class="qa"><details><summary>Is RoboCare a warranty?<i aria-hidden="true"></i></summary><p>No. Your manufacturer warranty stays as it is. RoboCare is an insurance-backed protection plan sold alongside it, covering accidental damage and breakdown beyond the warranty.</p></details><details><summary>Whose name does the customer see?<i aria-hidden="true"></i></summary><p>Yours. The plan is sold and presented under your brand. Hardsurance and the insurer are named in the plan documents where regulation requires it.</p></details><details><summary>Which robots can be covered?<i aria-hidden="true"></i></summary><p>Robots sold or leased to businesses: arms and cobots, AMRs and forklifts, inspection robots, drones, humanoids and specialist systems.</p></details><details><summary>How does a customer make a claim?<i aria-hidden="true"></i></summary><p>Through the channel you choose, such as your support desk or portal. We assess the claim and approved repairs go to your service network.</p></details><details><summary>What do you need from us to start?<i aria-hidden="true"></i></summary><p>Your product range, unit volumes, warranty terms, repair costs and any failure or incident history you hold.</p></details></div></div></section><section class="close"><div class="wrap fade"><h2>Offer protection with every robot you sell.</h2><p class="lead">Tell us about your product range and warranty. We design the plan with you.</p><div class="actions"><a class="btn" href="#quote" data-quote>Get a quote</a><a class="go" href="mailto:contact@hardsurance.com">Email the team</a></div></div></section></main>
 <footer><div class="wrap">

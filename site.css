@@ -246,3 +246,9 @@ footer a[href^="mailto:"]{overflow-wrap:anywhere}
 .hero{position:relative}
 .hero>.wrap,.qsec>.wrap{position:relative;z-index:1}
 canvas.amb{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0}
+/* centred numbered steps and middle-aligned rows */
+.steps{text-align:center}
+.steps .n{display:block;font-weight:700;font-size:15px;letter-spacing:.04em}
+.steps p{max-width:340px;margin-left:auto;margin-right:auto}
+.row{align-items:center;text-align:center}
+.row .meta b{margin-bottom:6px}

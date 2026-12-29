@@ -607,6 +607,17 @@ const ecBot=build([
  t=>{const root=J(I,0,-.35,0,0,t*.22,0),g=.78+.22*S(t*.55);
   return[I,root,J(root,0,.95*g+.12,0),J(root,0,.62*g+.02,0),J(root,0,.34*g,0),J(root,0,.12,0),J(root,0,-.28,0),J(root,-1.32,-.18,.45),J(root,1.35,-.15,-.35)]},false);
 
+/* ---------- RoboCare: six-axis arm under a slowly turning protection dome ---------- */
+const CR=1.72;
+const careBot=build([...armParts(1,1),[8,G.box([0,0,0],[.28,.28,.28]),3.4],
+ [1,G.ring([0,.22,0],.31,.004),.8],[2,G.ring([0,.5,0],.31,.004),.7],[3,G.ring([0,0,0],.27,.004,'xy'),.7],[4,G.ring([0,0,0],.21,.004,'xy'),.6],
+ [0,G.cyl([1.15,-1.6,.45],.26,.42),2.2],[0,G.cyl([-1.15,-1.6,.45],.26,.42),2.2],[0,G.ring([1.15,-1.18,.45],.26,.004),.5],[0,G.ring([-1.15,-1.18,.45],.26,.004),.5],
+ ...[0,.32,.64,.98,1.3].map((e,i)=>[0,G.ring([0,-1.6+CR*S(e),0],CR*C(e),.004),i?1.1-i*.15:1.4]),
+ ['p',(t,a,b)=>{const m=Math.floor(a*10),az=m/10*6.2832+t*.12,el=b*1.45;return[CR*C(el)*C(az),-1.6+CR*S(el),CR*C(el)*S(az)]},2.6],
+ ['p',(t,a,b)=>{const az=t*.12+a*.35,el=b*1.45;return[CR*C(el)*C(az),-1.6+CR*S(el),CR*C(el)*S(az)]},.6]],
+ t=>{const P2=10,c=Math.floor(t/P2*2)%2,u=(t%(P2/2))/(P2/2),a=c?DST:SRC,b=c?SRC:DST,tgt=pickPath(u,a,b),grip=u>.29&&u<.83;
+  const B=ikArm(J(I,0,-1.6,0),tgt,1,grip),box=grip?J(B[4],0,.5,0):J(I,...(u<=.29?a:b).toArray().map((v,i)=>i===1?v-.06:v));return[I,...B,box]});
+
 let pcbBot=null;
 if(withPcb){
 /* ---- inside the robot: board, AI chip, signals ---- */
@@ -637,7 +648,7 @@ pcbBot=build([
 
 }
 const robots=[armBot,forkBot2,scaraBot2,amrBot2,podBot,mmBot,tugBot2,delivBot,deltaBot2,humBot2,wheelBot2,spotBot,washBot,droneBot,satBot];
-return{robots,pcbBot,skin,named:{arm:armBot,fork:forkBot2,scara:scaraBot2,amr:amrBot2,pod:podBot,mm:mmBot,tug:tugBot2,deliv:delivBot,delta:deltaBot2,hum:humBot2,wheel:wheelBot2,quad:quadBot2,spot:spotBot,dc:dcBot,ec:ecBot,wash:washBot,drone:droneBot,sat:satBot,pcb:pcbBot}};
+return{robots,pcbBot,skin,named:{arm:armBot,fork:forkBot2,scara:scaraBot2,amr:amrBot2,pod:podBot,mm:mmBot,tug:tugBot2,deliv:delivBot,delta:deltaBot2,hum:humBot2,wheel:wheelBot2,quad:quadBot2,spot:spotBot,dc:dcBot,ec:ecBot,care:careBot,wash:washBot,drone:droneBot,sat:satBot,pcb:pcbBot}};
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,narrow=innerWidth<760;
 

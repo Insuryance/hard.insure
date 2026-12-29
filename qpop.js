@@ -60,6 +60,6 @@ addEventListener('keydown',e=>{if(phase===1&&e.key==='Escape')hide()});
 card.addEventListener('submit',e=>{e.preventDefault();const r=+document.getElementById('qpR').value,s=+document.getElementById('qpS').value;window.__qpopDone=true;hide();setTimeout(()=>window.HSQuote&&window.HSQuote(r,s),reduceM?0:380)});
 addEventListener('resize',()=>{if(phase===1&&pop.classList.contains('ready')){build();P.forEach(p=>{p.sx=p.tx;p.sy=p.ty});draw(FORM_AT+1)}});
 /* opens after 3 seconds of the page being in view */
-let seenMs=0,lastT=performance.now();const tick=()=>{const n=performance.now();if(!document.hidden)seenMs+=n-lastT;lastT=n;if(seenMs>=3000){show();return}setTimeout(tick,250)};setTimeout(tick,250);
+let seenMs=0,lastT=performance.now();const endOnly=/robocare/.test(location.pathname);const tick=()=>{const n=performance.now();if(endOnly){if(scrollY+innerHeight>=document.documentElement.scrollHeight-760){setTimeout(show,900);return}setTimeout(tick,300);return}if(!document.hidden)seenMs+=n-lastT;lastT=n;if(seenMs>=3000){show();return}setTimeout(tick,250)};setTimeout(tick,250);
 window.__qpop={show:()=>show(true),hide};
 })();
