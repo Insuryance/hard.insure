@@ -634,6 +634,35 @@ const careBot=build([...armParts(1,1),[8,G.box([0,0,0],[.28,.28,.28]),3.4],
  t=>{const P2=10,c=Math.floor(t/P2*2)%2,u=(t%(P2/2))/(P2/2),a=c?DST:SRC,b=c?SRC:DST,tgt=pickPath(u,a,b),grip=u>.29&&u<.83;
   const B=ikArm(J(I,0,-1.6,0),tgt,1,grip),box=grip?J(B[4],0,.5,0):J(I,...(u<=.29?a:b).toArray().map((v,i)=>i===1?v-.06:v));return[I,...B,box]});
 
+/* ---------- hero delivery robot: six-wheel sidewalk courier with lid, flag and cameras, driving to a doorstep ---------- */
+const DV2=[[.32,.36],[0,.36],[-.32,.36],[.32,-.36],[0,-.36],[-.32,-.36]];
+const delivBot2=build([
+ // body shell and outline
+ [1,G.sel([0,.42,0],[.5,.19,.34],.9),1.2],[1,G.edges([0,.42,0],[1.0,.38,.68]),1.6],
+ [1,G.poly(rrect(1.02,.7,.16),.24),.5],[1,G.poly(rrect(1.0,.68,.15),.6),.45],
+ // front: camera cluster, headlight strip; sides: light bars; rear: tail lights
+ [1,G.frame([.505,.44,0],.26,.52,'yz'),.35],...[.13,-.13].map(z=>[1,G.ring([.51,.48,z],.03,.002,'xy'),.08]),[1,G.ring([.51,.48,0],.03,.002,'xy'),.08],
+ [1,G.line([.51,.33,-.2],[.51,.33,.2],.003),.18],...[.345,-.345].map(z=>[1,G.line([-.38,.32,z],[.38,.32,z],.003),.16]),[1,G.line([-.505,.36,-.2],[-.505,.36,.2],.003),.12],
+ // flag
+ [1,G.line([-.4,.62,-.26],[-.4,1.62,-.26],.003),.4],[1,G.frame([-.31,1.53,-.26],.18,.12,'xy'),.25],[1,G.panel([-.31,1.53,-.26],.18,.12,'xy'),.15],
+ // rocker bogies
+ ...[.36,-.36].flatMap(z=>[[1,G.line([.32,.11,z],[0,.24,z],.003),.1],[1,G.line([0,.24,z],[-.32,.11,z],.003),.1]]),
+ // lid
+ [2,G.sel([.5,.03,0],[.5,.04,.33],.85),.5],[2,G.poly(rrect(.98,.64,.14).map(([x,z])=>[x+.5,z]),.07),.55],[2,G.line([.15,.07,-.2],[.15,.07,.2],.003),.06],
+ // parcel
+ [3,G.edges([0,0,0],[.42,.22,.32]),.45],[3,G.line([-.21,.11,0],[.21,.11,0],.002),.05],
+ // wheels
+ ...DV2.flatMap((_,k)=>wheel(4+k,[0,0,0],.11,.07,5).map(p=>[p[0],p[1],p[2]*.55])),
+ // sidewalk, curb, doorstep
+ ...[-.95,.95].map(z=>[0,G.line([-2.4,-1.6,z],[2.4,-1.6,z],.003),.3]),...Array.from({length:7},(_,i)=>[0,G.line([-2.4+i*.8,-1.6,-.95],[-2.4+i*.8,-1.6,.95],.002),.08]),
+ [0,G.edges([0,-1.55,1.12],[4.8,.1,.16]),.45],
+ [0,G.edges([2.3,-1.6+.08,0],[.35,.16,1.1]),.3],[0,G.frame([2.5,-1.6+.85,0],1.5,.8,'yz'),.45],[0,G.frame([2.5,-1.6+.85,0],1.36,.66,'yz'),.15],
+ [0,G.sph([2.49,-1.6+.85,.25],.025),.04],[0,G.edges([2.55,-1.6+1.1,0],[.1,2.2,2.2]),.4],
+],
+ t=>{const T=12,u=(t%T)/T,px=kf([[0,-1.7],[.4,1.45],[.62,1.45],[1,-1.7]],u),open=kf([[0,0],[.43,0],[.48,1.05],[.56,1.05],[.61,0],[1,0]],u);
+  const root=J(I,px,-1.6+Math.abs(S(t*9))*.004,0,0,0,0),lid=J(root,-.5,.62,0,0,0,open),parcel=J(root,0,.36+open*.12,0),out=[I,root,lid,parcel];
+  DV2.forEach(([x,z])=>out.push(J(root,x,.11,z,0,0,-px/.11)));return out});
+
 let pcbBot=null;
 if(withPcb){
 /* ---- inside the robot: board, AI chip, signals ---- */
@@ -663,7 +692,7 @@ pcbBot=build([
 
 
 }
-const robots=[armBot,forkBot2,scaraBot2,amrBot2,podBot,mmBot,tugBot2,delivBot,deltaBot2,humBot2,wheelBot2,spotBot,washBot,droneBot,satBot];
+const robots=[armBot,forkBot2,scaraBot2,amrBot2,podBot,mmBot,tugBot2,delivBot2,deltaBot2,humBot2,wheelBot2,spotBot,washBot,droneBot,satBot];
 return{robots,pcbBot,skin,named:{arm:armBot,fork:forkBot2,scara:scaraBot2,amr:amrBot2,pod:podBot,mm:mmBot,tug:tugBot2,deliv:delivBot,delta:deltaBot2,hum:humBot2,wheel:wheelBot2,quad:quadBot2,spot:spotBot,dc:dcBot,ec:ecBot,care:careBot,wash:washBot,drone:droneBot,sat:satBot,pcb:pcbBot}};
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,narrow=innerWidth<760;
@@ -726,12 +755,20 @@ const YAW=[0,-.25,0,.5,.3,0,0,.2,0,0,0,.45,0,0,0];let yaw=0;
 function draw(){group.rotation.y=.55+rot+yaw;renderer.render(scene,camera)}
 /* component callouts: orange leader lines naming the main parts of the robot on stage */
 const CO={0:[[1,[.42,.12,0],'Base'],[3,[0,0,0],'Shoulder joint'],[4,[0,0,0],'Elbow joint'],[5,[0,0,0],'Wrist'],[6,[0,.2,0],'Gripper']],
- 1:[[6,'c','Forks and pallet'],[7,'c','Mast'],[2,'c','Drive wheel'],[1,'top','Overhead guard']],
- 3:[[1,[-.05,.9,0],'Tote'],[1,[.42,.52,.38],'Roller deck'],[1,[.6,.2,.36],'Safety lidar'],[1,[.66,.32,0],'Status display'],[2,[0,0,0],'Drive wheel']],
- 6:[[1,'top','Sensor tower'],[1,'c','Tow tractor'],[2,'top','Roll cage cart'],[4,'c','Drive wheel']],
+ 1:[[1,'top','Overhead guard'],[7,'c','Mast'],[6,'c','Forks and pallet'],[2,'c','Drive wheel']],
+ 2:[[1,'top','Column'],[2,'c','Inner arm'],[3,'c','Outer arm'],[4,'c','Quill and gripper']],
+ 3:[[1,[-.05,.9,0],'Tote'],[1,[.42,.52,.38],'Roller deck'],[1,[.66,.32,0],'Status display'],[1,[.6,.2,.36],'Safety lidar'],[2,[0,0,0],'Drive wheel']],
+ 4:[[2,'top','Shelf pod'],[2,'c','Fabric bins'],[1,'c','Drive unit']],
+ 5:[[4,[0,0,0],'Arm shoulder'],[5,[0,0,0],'Elbow'],[7,'c','Gripper'],[9,'c','Tote'],[1,'c','Mobile base']],
+ 6:[[1,'top','Sensor tower'],[2,'top','Roll cage cart'],[1,'c','Tow tractor'],[4,'c','Drive wheel']],
+ 7:[[1,[-.4,1.55,-.26],'Safety flag'],[2,[.5,.05,0],'Cargo lid'],[1,[.51,.48,0],'Camera array'],[4,'c','Six-wheel drive']],
+ 8:[[0,'top','Motor housing'],[1,[0,.32,0],'Parallel arms'],[1,'c','Moving platform']],
  9:[[4,'c','Head and cameras'],[3,'c','Torso'],[7,'c','Hand'],[12,[0,0,0],'Knee actuator'],[13,'c','Foot']],
+ 10:[[4,'c','Head and cameras'],[3,'c','Torso'],[7,'c','Hand'],[2,'c','Lift column'],[1,'c','Wheeled base']],
  11:[[10,[0,.06,0],'Lidar scanner'],[1,[.53,-.015,0],'Stereo cameras'],[2,[0,0,0],'Hip actuator'],[3,[0,0,0],'Knee'],[3,[0,-.385,0],'Foot']],
- 13:[[2,'c','Rotor'],[1,'c','Flight controller'],[1,'low','Landing gear']]};
+ 12:[[3,'c','Left arm'],[10,'c','Right arm'],[15,'c','Workpiece'],[16,'c','Spray head']],
+ 13:[[2,'c','Rotor'],[1,'c','Flight controller'],[1,'low','Landing gear']],
+ 14:[[2,'c','Solar array'],[1,'c','Satellite bus'],[4,'c','Antenna dish']]};
 const coSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');coSvg.setAttribute('aria-hidden','true');
 coSvg.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible';
 canvas.parentNode.style.position='relative';canvas.parentNode.appendChild(coSvg);
@@ -740,18 +777,26 @@ function coAnchor(R,k,spec,st){const bb=R.bone;if(Array.isArray(spec)){coV.set(.
   let sx=0,sy=0,sz=0,n=0,best=null;for(let i=0;i<bb.length;i+=3){if(bb[i]!==k)continue;const x=bufA[i*3],y=bufA[i*3+1],z=bufA[i*3+2];
     if(spec==='c'){sx+=x;sy+=y;sz+=z;n++}else if(spec==='top'){if(!best||y>best[1])best=[x,y,z]}else if(spec==='low'){if(!best||y<best[1])best=[x,y,z]}}
   return best?new THREE.Vector3(...best):n?new THREE.Vector3(sx/n,sy/n,sz/n):null}
-function callouts(){const L=canvas.clientWidth<560?null:CO[ri];const a=(!morphing&&L)?Math.min(1,Math.max(0,(tm-.6)/.5))*(1-Math.min(1,Math.max(0,(tm-(HOLD-.35))/.35))):0;
-  if(a<=0){if(coSvg.childNodes.length)coSvg.innerHTML='';return}
+let coBox=null,coBoxN=0;
+function coBBox(W,Hh,ox,oy){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const n=bufA.length/3;for(let i=0;i<n;i+=5){const y=bufA[i*3+1];if(y<-1.5)continue;coV.set(bufA[i*3],y,bufA[i*3+2]).applyMatrix4(group.matrixWorld).project(camera);
+  const px=ox+(coV.x+1)/2*W,py=oy+(1-coV.y)/2*Hh;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}return{x0,x1,y0,y1}}
+function callouts(){const L=canvas.clientWidth<560?null:CO[ri];const a=(!morphing&&L)?Math.min(1,Math.max(0,(tm-.8)/.4))*(1-Math.min(1,Math.max(0,(tm-(HOLD-.35))/.35))):0;
+  if(a<=0){if(coSvg.childNodes.length)coSvg.innerHTML='';coBox=null;return}
   const W=canvas.clientWidth,Hh=canvas.clientHeight,ox=canvas.offsetLeft,oy=canvas.offsetTop,R=robots[ri],st=R.bones(T);group.updateMatrixWorld();
+  if(!coBox||++coBoxN>8){coBoxN=0;const b=coBBox(W,Hh,ox,oy);coBox=coBox?{x0:coBox.x0*.7+b.x0*.3,x1:coBox.x1*.7+b.x1*.3,y0:coBox.y0*.7+b.y0*.3,y1:coBox.y1*.7+b.y1*.3}:b}
   const pts=[];for(const [k,spec,name] of L){const v=coAnchor(R,k,spec,st);if(!v)continue;v.applyMatrix4(group.matrixWorld).project(camera);pts.push({x:ox+(v.x+1)/2*W,y:oy+(1-v.y)/2*Hh,name})}
-  const cx=ox+W/2;const sides={L:pts.filter(p=>p.x<cx).sort((p,q)=>p.y-q.y),R:pts.filter(p=>p.x>=cx).sort((p,q)=>p.y-q.y)};
-  let h='';const fs=W<560?9.5:10.5;
-  const gap=W<560?20:24;
-  for(const sd of['L','R']){const P=sides[sd];if(!P.length)continue;const dir=sd==='L'?-1:1,far=Math.max(...P.map(p=>Math.abs(p.x-cx))),col=cx+dir*(far+(W<560?26:48));
-    const ys=[];P.forEach((p,i)=>{ys[i]=Math.max(p.y-18,i?ys[i-1]+gap:-1e9)});const mid=P.reduce((a,p)=>a+p.y,0)/P.length-18,sh=(ys[0]+ys[ys.length-1])/2-mid;
-    P.forEach((p,i)=>{const ly=ys[i]-Math.max(0,sh),ex=col-dir*(W<560?10:16),tx=col;
-    h+=`<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#fff" stroke="#e2531c" stroke-width="1.6"/><path d="M${p.x+dir*3} ${p.y} L${ex} ${ly} H${tx}" fill="none" stroke="#e2531c" stroke-width="1.1"/>`+
-      `<text x="${tx+dir*6}" y="${ly+3.5}" text-anchor="${sd==='L'?'end':'start'}" font-family="JetBrains Mono,monospace" font-size="${fs}" letter-spacing=".08em" fill="#e2531c" stroke="#f3f1ec" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${p.name.toUpperCase()}</text>`})}
+  const bx=coBox,cx=(bx.x0+bx.x1)/2;pts.sort((p,q)=>p.x-q.x);const half=Math.ceil(pts.length/2);
+  const sides={L:pts.slice(0,pts.length-half).sort((p,q)=>p.y-q.y),R:pts.slice(pts.length-half).sort((p,q)=>p.y-q.y)};
+  if(sides.L.length===0&&sides.R.length>2){sides.L=sides.R.splice(0,Math.floor(sides.R.length/2))}
+  let h='';const fs=W<900?9.5:10.5,cw=fs*.62,gap=fs*2.3,pad=W<900?14:26;
+  for(const sd of['L','R']){const P=sides[sd];if(!P.length)continue;const dir=sd==='L'?-1:1;
+    const tw=Math.max(...P.map(p=>p.name.length*cw*1.08))+8;
+    let col=sd==='L'?bx.x0-pad:bx.x1+pad;col=sd==='L'?Math.max(col,ox+tw+8):Math.min(col,ox+W-tw-8);
+    const top=Math.max(oy+10,bx.y0),bot=Math.min(oy+Hh-10,bx.y1),ys=P.map(p=>Math.min(bot,Math.max(top,p.y)));
+    for(let i=1;i<ys.length;i++)ys[i]=Math.max(ys[i],ys[i-1]+gap);const over=ys[ys.length-1]-bot;if(over>0)for(let i=0;i<ys.length;i++)ys[i]-=over;for(let i=0;i<ys.length;i++)ys[i]=Math.max(ys[i],top+i*gap);
+    P.forEach((p,i)=>{const ly=ys[i],ex=col-dir*12;
+      h+=`<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#fff" stroke="#e2531c" stroke-width="1.6"/><path d="M${p.x+dir*3} ${p.y} L${ex} ${ly} H${col}" fill="none" stroke="#e2531c" stroke-width="1" stroke-opacity=".9"/>`+
+        `<text x="${col+dir*6}" y="${ly+3.5}" text-anchor="${sd==='L'?'end':'start'}" font-family="JetBrains Mono,monospace" font-size="${fs}" letter-spacing=".08em" fill="#e2531c">${p.name.toUpperCase()}</text>`})}
   coSvg.style.opacity=a;coSvg.innerHTML=h}
 
 function frame(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tm+=dt;
@@ -777,7 +822,7 @@ const proj=(x,y,z,o)=>{const X=x*cy+z*sy,Z=-x*sy+z*cy;o[0]=X;o[1]=-(y*cp+Z*sp)};
 const tiles=cvs.map(cv=>{const S=cv.classList.contains('big')?bigSet:small,{n,TS,buf}=S,R=TS.named[cv.dataset.bot];if(!R)return null;const yw=parseFloat(cv.dataset.yaw||'.62');setYaw(yw);const xs=[],ys=[],o=[0,0];
   for(let t=0;t<14;t+=.7){TS.skin(R,t,buf);for(let i=0;i<n;i+=5){if(buf[i*3+1]<-1.5)continue;proj(buf[i*3],buf[i*3+1],buf[i*3+2],o);xs.push(o[0]);ys.push(o[1])}}
   xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const q=(a,p)=>a[Math.floor(a.length*p)];
-  return{cv,R,S,yw,ctx:cv.getContext('2d'),bx:[q(xs,.015),q(xs,.985)],by:[q(ys,.01),q(ys,.99)],vis:false,t:r2()*10}});
+  return{cv,R,S,yw,ctx:cv.getContext('2d'),bx:[q(xs,.015),q(xs,.985)],by:[q(ys,.002),q(ys,.996)],vis:false,t:r2()*10}});
 function resize(){tiles.forEach(T=>{if(!T||!T.cv.clientWidth)return;const d=Math.min(devicePixelRatio,2),w=T.cv.clientWidth,h=T.cv.clientHeight;T.cv.width=w*d;T.cv.height=h*d;T.d=d;
   const sx=(w*d*(T.S===bigSet?.78:.86))/(T.bx[1]-T.bx[0]),sy=(h*d*.84)/(T.by[1]-T.by[0]);T.s=Math.min(sx,sy);T.ox=w*d/2-(T.bx[0]+T.bx[1])/2*T.s;T.oy=h*d/2-(T.by[0]+T.by[1])/2*T.s;paint(T)})}
 const o=[0,0];
@@ -807,8 +852,9 @@ function targets(){const sr=sec.getBoundingClientRect(),cr=card.getBoundingClien
       [W-2*r,(u)=>[X+W-r-u,Y+Hh]],[Math.PI*r/2,(u)=>{const a=Math.PI/2+u/r;return[X+r+Math.cos(a)*r,Y+Hh-r+Math.sin(a)*r]}],[Hh-2*r,(u)=>[X,Y+Hh-r-u]],[Math.PI*r/2,(u)=>{const a=Math.PI+u/r;return[X+r+Math.cos(a)*r,Y+r+Math.sin(a)*r]}]];
     for(const[len,f]of segs){if(s<=len)return f(s);s-=len}return[X,Y]};
   const R=narrow?42:54,sx=x0+w/2,sy=y0;
-  return P.map((p,i)=>{const k=p.k;p.mk=0;if(k<.42)return per(14);if(k<.62)return per(24);
-    if(k<.665){const a=r2()*6.2832,rr=R+(r2()-.5)*1.2;return[sx+Math.cos(a)*rr,sy+Math.sin(a)*rr]}
+  return P.map((p,i)=>{const k=p.k;p.mk=0;p.ring=null;if(k<.42)return per(14);if(k<.62)return per(24);
+    if(k<.665){const a=r2()*6.2832,rr=R+(r2()-.5)*1.2;p.ring={a,rr,cx:sx,cy:sy,dir:1};return[sx+Math.cos(a)*rr,sy+Math.sin(a)*rr]}
+    if(k>=.9&&k<.93){let a=r2()*6.2832;a=Math.floor(a/.21)*.21+r2()*.13;const rr=R*1.24+(r2()-.5)*1.2;p.ring={a,rr,cx:sx,cy:sy,dir:-1};return[sx+Math.cos(a)*rr,sy+Math.sin(a)*rr]}
     if(k<.9){if(!MK){const a=r2()*6.2832;return[sx+Math.cos(a)*R,sy+Math.sin(a)*R]}const q=MK[Math.floor(r2()*MK.length)];p.mk=1;return[sx+q[0]*R*.7,sy+q[1]*R*.7]}
     const a=r2()*6.2832,rr=Math.sqrt(r2());return[x0+w/2+Math.cos(a)*rr*(w*.75),y0+h/2+Math.sin(a)*rr*(h*.8)]})}
 function layout(){d=Math.min(devicePixelRatio,2);cv.width=sec.clientWidth*d;cv.height=sec.clientHeight*d;
@@ -817,8 +863,9 @@ function layout(){d=Math.min(devicePixelRatio,2);cv.width=sec.clientWidth*d;cv.h
 function draw(t){ctx.clearRect(0,0,cv.width,cv.height);const rot=t*.15;
   for(const p of P){const f=reduced?1:Math.min(1,Math.max(0,(t-p.del)/1.6)),e=f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;
     let x=p.sx+(p.tx-p.sx)*e,y=p.sy+(p.ty-p.sy)*e;
-    if(f>=1&&!p.mk){x+=Math.sin(t*.8+p.k*40)*.5;y+=Math.cos(t*.7+p.k*31)*.5}
-    const seal=p.k>=.62&&p.k<.9;ctx.globalAlpha=p.k>=.9?p.a*.35:p.mk?.92:seal?Math.min(1,p.a+.25):p.a;ctx.fillStyle=p.hot&&!seal?'#e2531c':'#15140f';const z=(p.mk?1.45:seal?1.4:1.3)*d;ctx.fillRect(x*d,y*d,z,z)}ctx.globalAlpha=1}
+    if(p.ring&&!reduced){const g=p.ring,an=g.a+g.dir*t*.32,rx=g.cx+Math.cos(an)*g.rr,ry=g.cy+Math.sin(an)*g.rr;x=p.sx+(rx-p.sx)*e;y=p.sy+(ry-p.sy)*e}
+    else if(f>=1&&!p.mk){x+=Math.sin(t*.8+p.k*40)*.5;y+=Math.cos(t*.7+p.k*31)*.5}
+    const seal=(p.k>=.62&&p.k<.9)||!!p.ring;ctx.globalAlpha=p.k>=.9?p.a*.35:p.mk?.92:seal?Math.min(1,p.a+.25):p.a;ctx.fillStyle=p.hot&&!seal?'#e2531c':'#15140f';const z=(p.mk?1.45:seal?1.4:1.3)*d;ctx.fillRect(x*d,y*d,z,z)}ctx.globalAlpha=1}
 function loop(now){if(!vis)return;const t=(now-t0)/1000;draw(t);raf=requestAnimationFrame(loop)}
 new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis){if(!started){started=true;t0=performance.now()}if(!reduced)raf=requestAnimationFrame(loop);else draw(99)}else cancelAnimationFrame(raf)},{threshold:.25}).observe(sec);
 new ResizeObserver(layout).observe(sec);layout();
