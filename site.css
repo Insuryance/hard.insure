@@ -252,3 +252,4 @@ canvas.amb{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index
 .steps p{max-width:340px;margin-left:auto;margin-right:auto}
 .row{align-items:center;text-align:center}
 .row .meta b{margin-bottom:6px}
+.res{text-align:center!important}

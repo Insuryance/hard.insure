@@ -313,7 +313,18 @@ const scaraBot2=build([
 /* ---------- AMR with roller top, safety lidars and a tote ---------- */
 const AW=[[.42,.0,.1],[-.42,.0,.1]];
 let amrSt={x:0,z:0,h:0};
-const amrBot2=build([
+/* warehouse context for the AMR: two shelving bays with totes behind the aisle, floor lane markings, a pick station */
+const amrRack=()=>{const out=[],RZ=-1.18,RD=.5,RH=1.55,Y0=-1.6;
+ for(const cx of[-.95,.65]){const w=1.4;
+  out.push([0,G.edges([cx,Y0+RH/2,RZ],[w,RH,RD]),1.1]);
+  for(const y of[.05,.55,1.05])out.push([0,G.frame([cx,Y0+y,RZ],w,RD),.35]);
+  out.push([0,G.line([cx,Y0,RZ+RD/2],[cx,Y0+RH,RZ+RD/2],.002),.12]);
+  for(const [i,y] of[[0,.05],[1,.55],[2,1.05]])for(let k=0;k<3;k++){if((i+k+(cx>0?1:0))%3===2)continue;const tx=cx-w/2+.25+k*.45;out.push([0,G.edges([tx,Y0+y+.13,RZ],[.36,.24,.36]),.28])}}
+ for(const z of[.82,-.78])out.push([0,G.line([-1.75,Y0,z],[1.75,Y0,z],.003),.35]);
+ for(let i=0;i<10;i++){const x=-1.7+i*.36;out.push([0,G.line([x,Y0,.82],[x+.18,Y0,.82],.004),.05])}
+ out.push([0,G.edges([1.85,Y0+.45,.15],[.3,.9,.6]),.5],[0,G.frame([1.85,Y0+.9,.15],.3,.6),.2],[0,G.edges([1.85,Y0+1.05,.15],[.06,.3,.2]),.12]);
+ return out};
+const amrBot2=build([...amrRack(),
  /* chassis: outlined shell, skirt, top lip, corner bumpers */
  [1,G.edges([0,.27,0],[1.3,.3,.86]),1.6],[1,G.sel([0,.27,0],[.66,.16,.44],.85),1.4],[1,G.poly(rrect(1.36,.92,.14),.12),1],[1,G.poly(rrect(1.36,.92,.14),.42),1],
  ...[[.62,.4],[-.62,.4],[.62,-.4],[-.62,-.4]].map(([x,z])=>[1,G.edges([x,.2,z],[.12,.14,.12]),.25]),
@@ -531,20 +542,25 @@ const SQL=[[.4,.2,0],[.4,-.2,PI],[-.4,.2,PI],[-.4,-.2,0]],SU=.35,SD=.37;
 function sIK(fx,fy){const d=Math.min(Math.hypot(fx,fy),SU+SD-.001),kn=PI-Math.acos((SU*SU+SD*SD-d*d)/(2*SU*SD)),a=Math.atan2(fx,-fy)-Math.acos((SU*SU+d*d-SD*SD)/(2*SU*d));return[a,kn]}
 const spotBot=build([
  // body shell, outlines, faces
- [1,G.sel([0,0,0],[.5,.085,.155],.9),2.8],[1,G.edges([0,0,0],[1.0,.17,.31]),2.4],
+ [1,G.sel([0,0,0],[.5,.085,.155],.9),.7],[1,G.edges([0,0,0],[1.0,.17,.31]),1.9],
  [1,G.frame([.515,-.005,0],.12,.26,'yz'),.7],[1,G.frame([-.515,-.005,0],.12,.26,'yz'),.5],
  [1,G.frame([0,0,.158],.74,.1,'xy'),.7],[1,G.frame([0,0,-.158],.74,.1,'xy'),.7],
  ...[.07,-.07].map(z=>[1,G.sph([.53,-.015,z],.022),.25]),[1,G.sph([0,-.01,.162],.02),.15],[1,G.sph([0,-.01,-.162],.02),.15],
  // top rails and payload
  ...[.1,-.1].map(z=>[1,G.line([-.36,.105,z],[.32,.105,z],.003),.45]),...[-.36,.32].flatMap(x=>[.1,-.1].map(z=>[1,G.line([x,.085,z],[x,.105,z],.003),.06])),
  [1,G.frame([-.08,.11,0],.3,.2),.45],[1,G.tap([-.08,.11,0],[-.08,.24,0],.022),.35],
- [10,G.cyl([0,0,0],.065,.11),1.1],[10,G.ring([0,.11,0],.065,.002),.25],[10,G.box([.064,.055,0],[.004,.06,.03]),.15],
+ [10,G.cyl([0,0,0],.065,.11),.6],[10,G.ring([0,.11,0],.065,.002),.25],[10,G.box([.064,.055,0],[.004,.06,.03]),.15],
  ['p',(t,a,b,c,M)=>{const sw=S(t*1.1)*.75,an=sw+(a-.5)*.03,r=.45+b*1.25,o=ap(M[1],0,0,0);return[o[0]+.2+C(an)*r,-1.597,o[2]+S(an)*r]},.9],
  ['p',(t,a,b,c,M)=>{const sw=S(t*1.1)*.75,r=.45+1.25,an=sw,o=ap(M[10],0,.06,0),e=[o[0]+.2+C(an)*r,-1.597,o[2]+S(an)*r];return[o[0]+(e[0]-o[0])*a,o[1]+(e[1]-o[1])*a,o[2]+(e[2]-o[2])*a]},.25],
  // legs
- ...SQL.flatMap((q,k)=>[[2+k*2,G.ell([0,0,0],.075,.075,.06),1],[2+k*2,G.ring([0,0,q[1]>0?.06:-.06],.07,.003,'xy'),.25],
-   [2+k*2,G.sel([0,-SU/2,0],[.05,SU/2+.02,.038],.85),1.3],[2+k*2,G.line([.052,-.03,0],[.046,-SU+.02,0],.003),.2],
-   [3+k*2,G.sph([0,0,0],.038),.35],[3+k*2,G.tap([0,0,0],[0,-SD,0],.026,.017),1.1],[3+k*2,G.sph([0,-SD-.015,0],.038),.45]]),
+ ...SQL.flatMap((q,k)=>[[2+k*2,G.ell([0,0,0],.075,.075,.06),.45],[2+k*2,G.ring([0,0,q[1]>0?.06:-.06],.07,.003,'xy'),.25],
+   [2+k*2,G.sel([0,-SU/2,0],[.05,SU/2+.02,.038],.85),.35],[2+k*2,G.line([-.05,-.02,0],[-.044,-SU+.02,0],.003),.2],[2+k*2,G.line([.052,-.03,0],[.046,-SU+.02,0],.003),.2],
+   [3+k*2,G.sph([0,0,0],.038),.35],[3+k*2,G.tap([0,0,0],[0,-SD,0],.026,.017),.42],[3+k*2,G.sph([0,-SD-.015,0],.038),.25]]),
+ // site props: scaffold bay behind the route, cone, rebar
+ ...[[-.9,-.95],[.3,-.95],[-.9,-1.45],[.3,-1.45]].map(([x,z])=>[0,G.line([x,-1.6,z],[x,-.05,z],.003),.6]),
+ ...[-1.6,-1.08,-.56,-.05].flatMap(y=>[[0,G.line([-.9,y,-.95],[.3,y,-.95],.003),.5],[0,G.line([-.9,y,-1.45],[.3,y,-1.45],.002),.28],[0,G.line([-.9,y,-.95],[-.9,y,-1.45],.002),.08],[0,G.line([.3,y,-.95],[.3,y,-1.45],.002),.08]]),
+ [0,G.line([-.9,-1.6,-.95],[.3,-1.08,-.95],.002),.16],[0,G.line([-.9,-1.08,-.95],[.3,-.56,-.95],.002),.16],[0,G.panel([-.3,-1.07,-1.2],1.2,.5),.12],[0,G.panel([-.3,-.55,-1.2],1.2,.5),.08],
+ ...[-1.5,-1.0,-.5,0,.5,1.0,1.5].map(x=>[0,G.line([x,-1.6,1.05],[x,-1.3,1.05],.003),.12]),[0,G.line([-1.5,-1.32,1.05],[1.5,-1.32,1.05],.003),.5],[0,G.line([-1.5,-1.42,1.05],[1.5,-1.42,1.05],.003),.4],
  // site props: cone, rebar
  [0,G.tap([.98,-1.6,.5],[.98,-1.28,.5],.075,.012),.55],[0,G.frame([.98,-1.598,.5],.2,.2),.25],[0,G.ring([.98,-1.45,.5],.045,.002),.12],
  ...[0,1,2,3,4].map(i=>[0,G.line([-1.15,-1.585+(i%2)*.016,-.52-i*.035],[-.25,-1.585+(i%2)*.016,-.52-i*.035],.002),.14]),
@@ -685,10 +701,11 @@ const ENV=[],tmpB=new Float32Array(N*3);
 function envelope(i){if(ENV[i])return ENV[i];const ys=[],rs=[];for(let t=0;t<12;t+=.6){skin(robots[i],t,tmpB);for(let k=0;k<N;k+=9){const x=tmpB[k*3],y=tmpB[k*3+1],z=tmpB[k*3+2];ys.push(y);rs.push(Math.hypot(x,z))}}
   ys.sort((a,b)=>a-b);rs.sort((a,b)=>a-b);return ENV[i]={y0:Math.min(-1.62,ys[Math.floor(ys.length*.003)]),y1:ys[Math.floor(ys.length*.997)],r:rs[Math.floor(rs.length*.994)]}}
 const V=new THREE.Vector3();
-function solve(e){const asp=camera.aspect,mx=asp<1?.92:.86,my=.86;let yc=(e.y0+e.y1)/2,z=8;
+function solve(e,raw){const asp=camera.aspect,mx=asp<1?.92:asp>2.2?.72:.86,my=.86;let yc=(e.y0+e.y1)/2,z=8;
   for(let it=0;it<7;it++){camera.position.set(0,yc+(e.y1-e.y0)*.16,z);camera.lookAt(0,yc,0);camera.updateMatrixWorld();camera.updateProjectionMatrix();
     let xa=0,ya=-9,yb=9;for(let j=0;j<24;j++){const a=j/24*6.2832;for(const y of[e.y0,e.y1]){V.set(Math.cos(a)*e.r,y,Math.sin(a)*e.r).project(camera);xa=Math.max(xa,Math.abs(V.x));ya=Math.max(ya,V.y);yb=Math.min(yb,V.y)}}
     const f=Math.max(xa/mx,(ya-yb)/(2*my));yc+=(ya+yb)/2*Math.tan(15*Math.PI/180)*z*.9;z*=f}
+  if(!raw){const zr=solve({y0:-1.62,y1:.75,r:2.1},true).z;if(z<zr){yc=-1.62+(.75+1.62)*.5-.2;z=zr}}
   return{z,yc,lift:(e.y1-e.y0)*.16}}
 let cam={z:8,yc:0,lift:.5},camT=cam;
 function aim(i){camT=solve(envelope(i))}
@@ -707,16 +724,46 @@ pv&&(pv.onclick=()=>{go((morphing?rn:ri)-1)});nx&&(nx.onclick=()=>{go((morphing?
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5},{passive:true});
 const YAW=[0,-.25,0,.5,.3,0,0,.2,0,0,0,.45,0,0,0];let yaw=0;
 function draw(){group.rotation.y=.55+rot+yaw;renderer.render(scene,camera)}
+/* component callouts: orange leader lines naming the main parts of the robot on stage */
+const CO={0:[[1,[.42,.12,0],'Base'],[3,[0,0,0],'Shoulder joint'],[4,[0,0,0],'Elbow joint'],[5,[0,0,0],'Wrist'],[6,[0,.2,0],'Gripper']],
+ 1:[[6,'c','Forks and pallet'],[7,'c','Mast'],[2,'c','Drive wheel'],[1,'top','Overhead guard']],
+ 3:[[1,[-.05,.9,0],'Tote'],[1,[.42,.52,.38],'Roller deck'],[1,[.6,.2,.36],'Safety lidar'],[1,[.66,.32,0],'Status display'],[2,[0,0,0],'Drive wheel']],
+ 6:[[1,'top','Sensor tower'],[1,'c','Tow tractor'],[2,'top','Roll cage cart'],[4,'c','Drive wheel']],
+ 9:[[4,'c','Head and cameras'],[3,'c','Torso'],[7,'c','Hand'],[12,[0,0,0],'Knee actuator'],[13,'c','Foot']],
+ 11:[[10,[0,.06,0],'Lidar scanner'],[1,[.53,-.015,0],'Stereo cameras'],[2,[0,0,0],'Hip actuator'],[3,[0,0,0],'Knee'],[3,[0,-.385,0],'Foot']],
+ 13:[[2,'c','Rotor'],[1,'c','Flight controller'],[1,'low','Landing gear']]};
+const coSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');coSvg.setAttribute('aria-hidden','true');
+coSvg.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible';
+canvas.parentNode.style.position='relative';canvas.parentNode.appendChild(coSvg);
+const coV=new THREE.Vector3(),coM=new THREE.Matrix4();
+function coAnchor(R,k,spec,st){const bb=R.bone;if(Array.isArray(spec)){coV.set(...spec).applyMatrix4(st[k]);return coV.clone()}
+  let sx=0,sy=0,sz=0,n=0,best=null;for(let i=0;i<bb.length;i+=3){if(bb[i]!==k)continue;const x=bufA[i*3],y=bufA[i*3+1],z=bufA[i*3+2];
+    if(spec==='c'){sx+=x;sy+=y;sz+=z;n++}else if(spec==='top'){if(!best||y>best[1])best=[x,y,z]}else if(spec==='low'){if(!best||y<best[1])best=[x,y,z]}}
+  return best?new THREE.Vector3(...best):n?new THREE.Vector3(sx/n,sy/n,sz/n):null}
+function callouts(){const L=canvas.clientWidth<560?null:CO[ri];const a=(!morphing&&L)?Math.min(1,Math.max(0,(tm-.6)/.5))*(1-Math.min(1,Math.max(0,(tm-(HOLD-.35))/.35))):0;
+  if(a<=0){if(coSvg.childNodes.length)coSvg.innerHTML='';return}
+  const W=canvas.clientWidth,Hh=canvas.clientHeight,ox=canvas.offsetLeft,oy=canvas.offsetTop,R=robots[ri],st=R.bones(T);group.updateMatrixWorld();
+  const pts=[];for(const [k,spec,name] of L){const v=coAnchor(R,k,spec,st);if(!v)continue;v.applyMatrix4(group.matrixWorld).project(camera);pts.push({x:ox+(v.x+1)/2*W,y:oy+(1-v.y)/2*Hh,name})}
+  const cx=ox+W/2;const sides={L:pts.filter(p=>p.x<cx).sort((p,q)=>p.y-q.y),R:pts.filter(p=>p.x>=cx).sort((p,q)=>p.y-q.y)};
+  let h='';const fs=W<560?9.5:10.5;
+  const gap=W<560?20:24;
+  for(const sd of['L','R']){const P=sides[sd];if(!P.length)continue;const dir=sd==='L'?-1:1,far=Math.max(...P.map(p=>Math.abs(p.x-cx))),col=cx+dir*(far+(W<560?26:48));
+    const ys=[];P.forEach((p,i)=>{ys[i]=Math.max(p.y-18,i?ys[i-1]+gap:-1e9)});const mid=P.reduce((a,p)=>a+p.y,0)/P.length-18,sh=(ys[0]+ys[ys.length-1])/2-mid;
+    P.forEach((p,i)=>{const ly=ys[i]-Math.max(0,sh),ex=col-dir*(W<560?10:16),tx=col;
+    h+=`<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#fff" stroke="#e2531c" stroke-width="1.6"/><path d="M${p.x+dir*3} ${p.y} L${ex} ${ly} H${tx}" fill="none" stroke="#e2531c" stroke-width="1.1"/>`+
+      `<text x="${tx+dir*6}" y="${ly+3.5}" text-anchor="${sd==='L'?'end':'start'}" font-family="JetBrains Mono,monospace" font-size="${fs}" letter-spacing=".08em" fill="#e2531c" stroke="#f3f1ec" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${p.name.toUpperCase()}</text>`})}
+  coSvg.style.opacity=a;coSvg.innerHTML=h}
+
 function frame(now){if(!running)return;const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;tm+=dt;
   if(!morphing&&!paused&&tm>HOLD)go(ri+1);
   skin(robots[ri],T,bufA);attA.needsUpdate=true;
   if(morphing){skin(robots[rn],T,bufB);attB.needsUpdate=true;const x=Math.min(1,tm/MORPH);mat.uniforms.uM.value=x;if(x>=1){bufA.set(bufB);ri=rn;morphing=false;tm=0;mat.uniforms.uM.value=0}}
-  {const k=.045;yaw+=(YAW[morphing?rn:ri]-yaw)*.03;cam.z+=(camT.z-cam.z)*k;cam.yc+=(camT.yc-cam.yc)*k;cam.lift+=(camT.lift-cam.lift)*k;applyCam()}mat.uniforms.uT.value=T;rot+=(mx*.3+Math.sin(T*.16)*.2-rot)*.03;draw();requestAnimationFrame(frame)}
+  {const k=.045;yaw+=(YAW[morphing?rn:ri]-yaw)*.03;cam.z+=(camT.z-cam.z)*k;cam.yc+=(camT.yc-cam.yc)*k;cam.lift+=(camT.lift-cam.lift)*k;applyCam()}mat.uniforms.uT.value=T;rot+=(mx*.3+Math.sin(T*.16)*.2-rot)*.03;draw();callouts();requestAnimationFrame(frame)}
 function setRun(v){if(reduced){draw();return}if(v&&!running){running=true;last=performance.now();requestAnimationFrame(frame)}else if(!v)running=false}
 let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting;setRun(vis&&!document.hidden)}).observe(canvas);
 document.addEventListener('visibilitychange',()=>setRun(vis&&!document.hidden));
 ready=true;size();skin(robots[0],0,bufA);attA.needsUpdate=true;label(0);draw();setRun(true);
-window.__hs={robot:i=>{ri=i;rn=i;morphing=false;tm=0;mat.uniforms.uM.value=0;aim(i);cam={...camT};yaw=YAW[i];applyCam();skin(robots[i],T,bufA);attA.needsUpdate=true;label(i);draw()},time:v=>{T=v}};
+window.__hs={robot:i=>{ri=i;rn=i;morphing=false;tm=0;mat.uniforms.uM.value=0;aim(i);cam={...camT};yaw=YAW[i];applyCam();skin(robots[i],T,bufA);attA.needsUpdate=true;label(i);draw()},time:v=>{T=v},dbg:()=>JSON.stringify({cam,camT,env:ENV.map(e=>e&&{y0:+e.y0.toFixed(2),y1:+e.y1.toFixed(2),r:+e.r.toFixed(2)}),ri,rn,asp:camera.aspect})};
 })();
 
 /* ================= tiles: small stipple renders, drawn on 2D canvases ================= */

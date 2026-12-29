@@ -72,11 +72,12 @@ const logo=document.querySelector('.top .logo'),svg=logo&&logo.querySelector('sv
 const end=()=>{H.classList.remove('intro','intro-out');cv&&cv.remove()};let cv=null;
 if(!logo||!svg){end();return}
 const go=async()=>{
+  const innerWidth=document.documentElement.clientWidth||window.innerWidth,innerHeight=window.innerHeight;
   try{await document.fonts.ready}catch(e){}
   const lr=logo.getBoundingClientRect(),sr=svg.getBoundingClientRect(),tn=[...logo.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
   const rg=document.createRange();rg.selectNodeContents(tn);const tr=rg.getBoundingClientRect(),st=getComputedStyle(logo);
   const x0=Math.min(lr.left,sr.left),y0=Math.min(sr.top,tr.top),hw=Math.max(sr.right,tr.right)-x0,hh=Math.max(sr.bottom,tr.bottom)-y0;
-  const oc=((tr.left-x0)+(tr.right-tr.left)/2)/hw,mg=innerWidth<700?14:40,cxm=innerWidth/2-mg,W=Math.min(innerWidth*.82,760,cxm/oc,cxm/(1-oc)),k=W/hw,Hb=hh*k,bx=innerWidth/2-oc*W,by=(innerHeight-Hb)/2;
+  const W=Math.min(innerWidth*(innerWidth<700?.86:.6),760),k=W/hw,Hb=hh*k,bx=(innerWidth-W)/2,fs0=Math.max(12,Math.min(24,W*.034)),by=(innerHeight-(Hb+Math.max(16,fs0*1.2)+fs0*2.2))/2-innerHeight*.04;
   /* draw the logo large, offscreen, and sample it */
   const PAD=24,o=document.createElement('canvas');o.width=Math.ceil(W)+PAD*2;o.height=Math.ceil(Hb)+PAD*2;const c=o.getContext('2d');c.translate(PAD,PAD);
   const s=svg.cloneNode(true);s.setAttribute('width',sr.width*k);s.setAttribute('height',sr.height*k);s.setAttribute('xmlns','http://www.w3.org/2000/svg');
@@ -274,7 +275,7 @@ function step(F,t,dt){const g=F.g,d=F.d;rects(F);g.clearRect(0,0,F.cv.width,F.cv
 const hero=document.querySelector('.hero');
 if(hero){const w=hero.querySelector('.wrap');field(hero,hero.querySelector('.kicker'),[...w.querySelectorAll('.kicker,h1,.lead,.actions')],{n:150,sy:38,sx:.5,al:[.2,.34]})}
 const qs=document.getElementById('quote');
-if(qs){const w=qs.querySelector('.wrap');field(qs,w,[...w.children],{n:90,sy:240,al:[.14,.26]})}
+if(qs&&innerWidth>=700){const w=qs.querySelector('.wrap');field(qs,w,[...w.children],{n:90,sy:240,al:[.14,.26]})}
 if(!fields.length)return;
 let last=performance.now(),acc=0;
 (function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;if(acc>1/30&&!document.hidden){fields.forEach(F=>F.vis&&step(F,now/1000,acc));acc=0}requestAnimationFrame(loop)})(last);
