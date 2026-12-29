@@ -593,7 +593,7 @@ const dcBot=build([
  t=>{const x=S(t*.32)*.7,root=J(I,x,DCY,0,0,0,0);return[I,root,J(root,-.05,.82,0,0,S(t*.9)>0?0:PI,0)]},false);
 
 /* ---------- embedded compute: exploded stack (fan, heatsink, thermal plate, compute module, carrier board) with camera, lidar and live traces ---------- */
-const ecBot=build([
+const ecParts=[
  // fan + shroud
  [1,G.ring([0,0,0],.34,.003),.35],[1,G.ring([0,0,0],.1,.003),.12],[1,G.frame([0,0,0],.82,.82),.35],
  ['p',(t,a,b,c,M)=>{const bl=Math.floor(a*7),an=bl/7*6.2832+b*.55+t*3,r=.11+c*.22;return ap(M[1],C(an)*r,0,S(an)*r)},.6],
@@ -618,9 +618,38 @@ const ecBot=build([
  // data pulses travelling camera -> module
  ['p',(t,a,b,c,M)=>{const u=((a*.25+t*.35)%1),A=ap(M[6],.11,0,0),B=ap(M[5],-.8,.02,.3),s=S(u*PI)*.12;return[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u-s+.004,A[2]+(B[2]-A[2])*u]},.12],
  [0,G.dust([0,-.4,0],[1.1,.4,.6]),.25],
+];
+const ecPose=tilt=>t=>{const root=J(J(I,0,-.35,0,tilt,0,0),0,0,0,0,t*.22,0),g=.78+.22*S(t*.55);
+  return[I,J(root,0,1.2*g+.16,0),J(root,0,.95*g+.12,0),J(root,0,.62*g+.02,0),J(root,0,.34*g,0),J(root,0,.12,0),J(root,0,-.28,0),J(root,-1.32,-.18,.45),J(root,1.35,-.15,-.35)]};
+const ecBot=build(ecParts,ecPose(0),false),ecBotH=build(ecParts,ecPose(.42),false);
+
+/* ---------- silicon chip: exploded package (heat spreader, die with cores, substrate, solder balls, board) ---------- */
+const chipBot=build([
+ // integrated heat spreader (lid)
+ [1,G.frame([0,0,0],1.05,1.05),.55],[1,G.panel([0,0,0],1.05,1.05),.14],[1,G.frame([0,.001,0],.86,.86),.08],
+ // silicon die: outline, core grid, cache band, I/O ring
+ [2,G.frame([0,0,0],.62,.62),.55],[2,G.panel([0,0,0],.62,.62),.3],
+ ...[-.155,0,.155].map(x=>[2,G.line([x,.002,-.31],[x,.002,.12],.0015),.05]),...[-.155,-.03].map(z=>[2,G.line([-.31,.002,z],[.31,.002,z],.0015),.05]),
+ ...Array.from({length:8},(_,i)=>{const x=-.2325+(i%4)*.155,z=(i<4?-.2325:-.0925);return[2,G.edges([x,.006,z],[.1,.012,.09]),.06]}),
+ [2,G.edges([0,.006,.215],[.56,.012,.14]),.12],[2,G.frame([0,.003,0],.7,.7),.1],
+ // substrate with fan-out traces from the die edge to the package edge
+ [3,G.frame([0,0,0],1.25,1.25),.5],[3,G.panel([0,0,0],1.25,1.25),.16],
+ ...Array.from({length:28},(_,i)=>{const side=i%4,k=Math.floor(i/4)/6-.5,a=k*.58,b=k*1.1,P=side===0?[[a,-.33],[b,-.6]]:side===1?[[a,.33],[b,.6]]:side===2?[[-.33,a],[-.6,b]]:[[.33,a],[.6,b]];return[3,G.poly(P,.001,.0015),.02]}),
+ ...[[.5,.5],[-.5,.5],[.5,-.5]].map(([x,z])=>[3,G.edges([x,.01,z],[.06,.02,.04]),.02]),
+ // solder ball grid
+ ...Array.from({length:100},(_,i)=>[4,G.sph([-.495+(i%10)*.11,0,-.495+Math.floor(i/10)*.11],.022),.012]),
+ // board: outline, mounting holes, traces, passives, connector
+ [5,G.frame([0,0,0],2.2,1.6),.6],[5,G.panel([0,0,0],2.2,1.6),.1],...[[1,.7],[1,-.7],[-1,.7],[-1,-.7]].map(([x,z])=>[5,G.ring([x,0,z],.04,.002),.05]),
+ ...[[[-.68,.2],[-.95,.2],[-.95,.55]],[[.68,-.2],[.9,-.2],[.9,-.55]],[[-.3,-.68],[-.3,-.75],[-.8,-.75]],[[.3,.68],[.3,.74],[.85,.74]],[[-.68,-.25],[-.85,-.25],[-.85,-.6]],[[.68,.3],[.95,.3],[.95,.6]]].map(pl=>[5,G.poly(pl,.001,.002),.06]),
+ ...[[-.85,.45],[-.85,-.45],[.85,.45],[.85,-.45],[0,-.72],[0,.72]].map(([x,z])=>[5,G.edges([x,.015,z],[.08,.03,.05]),.025]),
+ [5,G.edges([1.0,.04,0],[.12,.08,.5]),.12],
+ // data pulses running along the board traces into the package
+ ['p',(t,a,b,c,M)=>{const pl=[[-.95,.55],[-.95,.2],[-.68,.2]],u=(a*.3+t*.4)%1,seg=u<.5?0:1,f=seg?(u-.5)*2:u*2,P=pl[seg],Q=pl[seg+1];return ap(M[5],P[0]+(Q[0]-P[0])*f,.006,P[1]+(Q[1]-P[1])*f)},.06],
+ ['p',(t,a,b,c,M)=>{const pl=[[.9,-.55],[.9,-.2],[.68,-.2]],u=(a*.3+t*.35+.5)%1,seg=u<.5?0:1,f=seg?(u-.5)*2:u*2,P=pl[seg],Q=pl[seg+1];return ap(M[5],P[0]+(Q[0]-P[0])*f,.006,P[1]+(Q[1]-P[1])*f)},.06],
+ [0,G.dust([0,-.3,0],[1.2,.35,.7]),.22],
 ],
- t=>{const root=J(I,0,-.35,0,0,t*.22,0),g=.78+.22*S(t*.55);
-  return[I,root,J(root,0,.95*g+.12,0),J(root,0,.62*g+.02,0),J(root,0,.34*g,0),J(root,0,.12,0),J(root,0,-.28,0),J(root,-1.32,-.18,.45),J(root,1.35,-.15,-.35)]},false);
+ t=>{const root=J(J(I,0,-.3,0,.5,0,0),0,0,0,0,t*.2,0),g=.8+.2*S(t*.55);
+  return[I,J(root,0,1.02*g+.12,0),J(root,0,.7*g+.08,0),J(root,0,.4*g+.04,0),J(root,0,.16*g+.02,0),J(root,0,-.12,0)]},false);
 
 /* ---------- RoboCare: six-axis arm under a slowly turning protection dome ---------- */
 const CR=1.72;
@@ -691,8 +720,8 @@ pcbBot=build([
 
 
 }
-const robots=[armBot,forkBot2,scaraBot2,amrBot2,podBot,mmBot,tugBot2,delivBot2,deltaBot2,humBot2,wheelBot2,spotBot,washBot,droneBot,satBot];
-return{robots,pcbBot,skin,named:{arm:armBot,fork:forkBot2,scara:scaraBot2,amr:amrBot2,pod:podBot,mm:mmBot,tug:tugBot2,deliv:delivBot,delta:deltaBot2,hum:humBot2,wheel:wheelBot2,quad:quadBot2,spot:spotBot,dc:dcBot,ec:ecBot,care:careBot,wash:washBot,drone:droneBot,sat:satBot,pcb:pcbBot}};
+const robots=[armBot,forkBot2,scaraBot2,amrBot2,podBot,mmBot,tugBot2,delivBot2,deltaBot2,humBot2,wheelBot2,spotBot,washBot,droneBot,satBot,ecBotH,chipBot];
+return{robots,pcbBot,skin,named:{arm:armBot,fork:forkBot2,scara:scaraBot2,amr:amrBot2,pod:podBot,mm:mmBot,tug:tugBot2,deliv:delivBot,delta:deltaBot2,hum:humBot2,wheel:wheelBot2,quad:quadBot2,spot:spotBot,dc:dcBot,ec:ecBot,chip2:chipBot,care:careBot,wash:washBot,drone:droneBot,sat:satBot,pcb:pcbBot}};
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,narrow=innerWidth<760;
 
@@ -741,7 +770,7 @@ function applyCam(){camera.position.set(0,cam.yc+cam.lift,cam.z);camera.lookAt(0
 function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;
   aim(morphing?rn:ri);cam={...camT};applyCam();draw()}
 new ResizeObserver(()=>{if(ready)size()}).observe(canvas);let ready=false;
-const LB=[['Six-axis arm','Pick and place'],['Autonomous forklift','Pallet handling'],['SCARA robot','Conveyor-to-tote transfer'],['Autonomous mobile robot','Tote transport'],['Goods-to-person robot','Shelf pod transport'],['Mobile manipulator','Shelf restocking'],['Tugger AMR','Cart towing'],['Delivery robot','Last-mile delivery'],['Delta robot','High-speed picking'],['Humanoid','General tasks'],['Wheeled humanoid','Tote handling'],['Quadruped','Site inspection'],['Two-arm cell','Washing and handling'],['Autonomous drones','Aerial inspection and survey'],['Autonomous satellite','In-orbit operations']];
+const LB=[['Six-axis arm','Pick and place'],['Autonomous forklift','Pallet handling'],['SCARA robot','Conveyor-to-tote transfer'],['Autonomous mobile robot','Tote transport'],['Goods-to-person robot','Shelf pod transport'],['Mobile manipulator','Shelf restocking'],['Tugger AMR','Cart towing'],['Delivery robot','Last-mile delivery'],['Delta robot','High-speed picking'],['Humanoid','General tasks'],['Wheeled humanoid','Tote handling'],['Quadruped','Site inspection'],['Two-arm cell','Washing and handling'],['Autonomous drones','Aerial inspection and survey'],['Autonomous satellite','In-orbit operations'],['Embedded compute','Onboard AI computer'],['Silicon chip','AI system-on-chip']];
 const idx=document.getElementById('botIdx'),nm=document.getElementById('botName'),use=document.getElementById('botUse');
 function label(i){if(!nm)return;nm.textContent=LB[i][0];use.textContent=LB[i][1]}
 const HOLD=5.6,MORPH=2.0;let ri=0,rn=0,tm=0,morphing=false,T=0,last=performance.now(),running=false,mx=0,rot=0,paused=false;
@@ -750,7 +779,7 @@ function go(i){i=(i+robots.length)%robots.length;if(i===ri&&!morphing)return;if(
 const pv=document.getElementById('prevBot'),nx=document.getElementById('nextBot');
 pv&&(pv.onclick=()=>{go((morphing?rn:ri)-1)});nx&&(nx.onclick=()=>{go((morphing?rn:ri)+1)});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5},{passive:true});
-const YAW=[0,-.25,0,.5,.3,0,0,.2,0,0,0,.45,0,0,0];let yaw=0;
+const YAW=[0,-.25,0,.5,.3,0,0,.2,0,0,0,.45,0,0,0,.35,.35];let yaw=0;
 function draw(){group.rotation.y=.55+rot+yaw;renderer.render(scene,camera)}
 /* component callouts: orange leader lines naming the main parts of the robot on stage */
 const CO={0:[[1,[.42,.12,0],'Base'],[3,[0,0,0],'Shoulder joint'],[4,[0,0,0],'Elbow joint'],[5,[0,0,0],'Wrist'],[6,[0,.2,0],'Gripper']],
@@ -767,7 +796,9 @@ const CO={0:[[1,[.42,.12,0],'Base'],[3,[0,0,0],'Shoulder joint'],[4,[0,0,0],'Elb
  11:[[10,[0,.06,0],'Lidar scanner'],[1,[.53,-.015,0],'Stereo cameras'],[2,[0,0,0],'Hip actuator'],[3,[0,0,0],'Knee'],[3,[0,-.385,0],'Foot']],
  12:[[3,'c','Left arm'],[10,'c','Right arm'],[15,'c','Workpiece'],[16,'c','Spray head']],
  13:[[2,'c','Rotor'],[1,'c','Flight controller'],[1,'low','Landing gear']],
- 14:[[2,'c','Solar array'],[1,'c','Satellite bus'],[4,'c','Antenna dish']]};
+ 14:[[2,'c','Solar array'],[1,'c','Satellite bus'],[4,'c','Antenna dish']],
+ 15:[[1,'c','Cooling fan'],[2,'c','Heatsink'],[4,'c','Compute module'],[5,'c','Carrier board'],[6,'c','Camera'],[7,'c','Lidar']],
+ 16:[[1,'c','Heat spreader'],[2,'c','Silicon die'],[3,'c','Package substrate'],[4,'c','Solder balls'],[5,'c','Circuit board']]};
 const coSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');coSvg.setAttribute('aria-hidden','true');
 coSvg.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible';
 canvas.parentNode.style.position='relative';canvas.parentNode.appendChild(coSvg);
