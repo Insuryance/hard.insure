@@ -244,7 +244,8 @@ footer a[href^="mailto:"]{overflow-wrap:anywhere}
 @media (max-width:560px){.sheet .bar .call{display:none}}
 /* ambient particle fields */
 .hero{position:relative}
-.hero>.wrap,.qsec>.wrap{position:relative;z-index:1}
+.hero>.wrap,.qsec>.wrap,.ksec>.wrap{position:relative;z-index:1}
+.ksec{position:relative}
 canvas.amb{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0}
 /* centred numbered steps and middle-aligned rows */
 .steps{text-align:center}
