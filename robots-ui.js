@@ -553,6 +553,60 @@ const spotBot=build([
   SQL.forEach(([x,z,ph])=>{const s=S(w+ph),c=C(w+ph),fx=-s*.12-.02,fy=-.605+P(0,c)*.09;const[a,kn]=sIK(fx,fy),H=J(root,x,-.02,z,0,0,a);out.push(H,J(H,0,-SU,0,0,0,kn))});
   out.push(J(root,-.08,.24,0,0,t*2.4,0));return out});
 
+/* ---------- data-centre aisle: two rows of racks, raised floor, cable tray, wheeled inspection robot with pan camera ---------- */
+const DCX=[-.84,-.28,.28,.84],DCW=.54,DCD=.42,DCH=1.62,DCZ=.5,DCY=-1.6;
+const dcBot=build([
+ ...[1,-1].flatMap(sd=>DCX.flatMap(x=>{const z=sd*(DCZ+DCD/2),fz=sd*DCZ;return[
+   [0,G.edges([x,DCY+DCH/2,z],[DCW-.02,DCH,DCD]),.95],
+   ...Array.from({length:14},(_,i)=>[0,G.line([x-DCW/2+.05,DCY+.12+i*.1,fz],[x+DCW/2-.05,DCY+.12+i*.1,fz],.002),.07]),
+   [0,G.frame([x,DCY+DCH/2,fz],DCW-.08,DCH-.1,'xy'),.25],
+   ...[0,1,2,3,4,5].map(i=>[0,G.sph([x+DCW/2-.07,DCY+.2+i*.24,fz],.01),.03]),
+   [0,G.panel([x,DCY+DCH/2,fz],DCW-.1,DCH-.14,'xy'),.09]]})),
+ // raised floor tiles in the aisle
+ ...[-.3,0,.3].map(z=>[0,G.line([-1.2,DCY,z],[1.2,DCY,z],.002),.2]),...Array.from({length:9},(_,i)=>[0,G.line([-1.2+i*.3,DCY,-.3],[-1.2+i*.3,DCY,.3],.002),.05]),
+ ...[-1,1].map(s=>[0,G.line([-1.2,DCY,s*(DCZ+DCD+.02)],[1.2,DCY,s*(DCZ+DCD+.02)],.002),.12]),
+ // overhead cable tray
+ ...[-.12,.12].map(z=>[0,G.line([-1.15,DCY+DCH+.14,z],[1.15,DCY+DCH+.14,z],.003),.22]),...Array.from({length:12},(_,i)=>[0,G.line([-1.1+i*.2,DCY+DCH+.14,-.12],[-1.1+i*.2,DCY+DCH+.14,.12],.002),.025]),
+ ...DCX.map(x=>[0,G.line([x,DCY+DCH+.14,0],[x,DCY+DCH,DCZ],.002),.02]),
+ // robot: base, wheels, mast, camera head
+ [1,G.edges([0,.12,0],[.34,.16,.26]),.75],[1,G.sel([0,.12,0],[.17,.08,.13],.85),.6],[1,G.frame([0,.205,0],.3,.22),.25],
+ ...[[.12,.13],[.12,-.13],[-.12,.13],[-.12,-.13]].map(([x,z])=>[1,G.ring([x,.05,z],.05,.003,'xy'),.15]),
+ [1,G.sph([.172,.13,0],.012),.05],[1,G.tap([-.05,.2,0],[-.05,.78,0],.018),.35],[1,G.ring([-.05,.5,0],.03,.002),.04],
+ [2,G.edges([0,0,0],[.1,.08,.16]),.32],[2,G.ring([0,0,.08],.028,.002,'xy'),.08],[2,G.ring([0,0,-.08],.028,.002,'xy'),.08],
+ ['p',(t,a,b,c,M)=>{const o=ap(M[2],0,0,0),sd=S(t*.9)>0?1:-1,an=(a-.5)*.5,r=b*.42;return[o[0]+S(an)*r,o[1]+(c-.5)*.2*b,o[2]+sd*(.08+r)]},.3],
+],
+ t=>{const x=S(t*.32)*.7,root=J(I,x,DCY,0,0,0,0);return[I,root,J(root,-.05,.82,0,0,S(t*.9)>0?0:PI,0)]},false);
+
+/* ---------- embedded compute: exploded stack (fan, heatsink, thermal plate, compute module, carrier board) with camera, lidar and live traces ---------- */
+const ecBot=build([
+ // fan + shroud
+ [1,G.ring([0,0,0],.34,.003),.35],[1,G.ring([0,0,0],.1,.003),.12],[1,G.frame([0,0,0],.82,.82),.35],
+ ['p',(t,a,b,c,M)=>{const bl=Math.floor(a*7),an=bl/7*6.2832+b*.55+t*3,r=.11+c*.22;return ap(M[1],C(an)*r,0,S(an)*r)},.6],
+ // heatsink fins
+ ...Array.from({length:13},(_,i)=>{const z=-.42+i*.07;return[2,G.frame([0,0,z],1.1,.24,'xy'),.17]}),[2,G.frame([0,-.12,0],1.12,.9),.25],
+ // thermal plate
+ [3,G.frame([0,0,0],.9,.7),.3],[3,G.panel([0,0,0],.9,.7),.12],
+ // compute module
+ [4,G.frame([0,0,0],1.0,.74),.5],[4,G.edges([-.08,.03,0],[.3,.05,.3]),.35],[4,G.panel([-.08,.055,0],.3,.3),.18],
+ ...[[.26,.2],[.26,-.2],[.26,0],[-.4,.2],[-.4,-.2]].map(([x,z])=>[4,G.edges([x,.015,z],[.12,.03,.09]),.08]),
+ ...Array.from({length:22},(_,i)=>[4,G.line([-.48+i*.0457,0,.37],[-.48+i*.0457,0,.33],.001),.008]),
+ // carrier board
+ [5,G.frame([0,0,0],1.6,1.15),.6],...[[.72,.5],[.72,-.5],[-.72,.5],[-.72,-.5]].map(([x,z])=>[5,G.ring([x,0,z],.035,.002),.05]),
+ [5,G.edges([.68,.06,-.2],[.2,.12,.16]),.15],[5,G.edges([.68,.05,.08],[.2,.1,.14]),.13],[5,G.edges([.7,.04,.32],[.16,.08,.1]),.1],
+ [5,G.edges([-.6,.03,-.42],[.32,.06,.12]),.1],[5,G.frame([0,.001,0],1.06,.8),.12],
+ ...[[[-.55,.45],[-.55,.2],[-.2,.2]],[[.55,-.45],[.3,-.45],[.3,-.2]],[[-.7,-.1],[-.4,-.1],[-.4,.1]],[[.6,.45],[.6,.3],[.35,.3]],[[-.3,-.5],[-.3,-.35],[.1,-.35]]].map(pl=>[5,G.poly(pl,.001,.002),.08]),
+ // camera (left) and lidar puck (right), with cables to the carrier
+ [6,G.edges([0,0,0],[.22,.16,.14]),.28],[6,G.ring([0,0,.07],.05,.002,'xy'),.1],[6,G.ring([0,0,.07],.028,.002,'xy'),.06],
+ [7,G.cyl([0,-.09,0],.14,.18),.45],[7,G.ring([0,.0,0],.145,.003),.12],[7,G.ring([0,.09,0],.12,.003),.08],
+ ['p',(t,a,b,c,M)=>{const A=ap(M[6],.11,0,0),B=ap(M[5],-.8,.02,.3),u=a,s=S(u*PI)*.12;return[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u-s,A[2]+(B[2]-A[2])*u]},.35],
+ ['p',(t,a,b,c,M)=>{const A=ap(M[7],-.14,-.05,0),B=ap(M[5],.8,.02,-.35),u=a,s=S(u*PI)*.1;return[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u-s,A[2]+(B[2]-A[2])*u]},.3],
+ // data pulses travelling camera -> module
+ ['p',(t,a,b,c,M)=>{const u=((a*.25+t*.35)%1),A=ap(M[6],.11,0,0),B=ap(M[5],-.8,.02,.3),s=S(u*PI)*.12;return[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u-s+.004,A[2]+(B[2]-A[2])*u]},.12],
+ [0,G.dust([0,-.4,0],[1.1,.4,.6]),.25],
+],
+ t=>{const root=J(I,0,-.35,0,0,t*.22,0),g=.78+.22*S(t*.55);
+  return[I,root,J(root,0,.95*g+.12,0),J(root,0,.62*g+.02,0),J(root,0,.34*g,0),J(root,0,.12,0),J(root,0,-.28,0),J(root,-1.32,-.18,.45),J(root,1.35,-.15,-.35)]},false);
+
 let pcbBot=null;
 if(withPcb){
 /* ---- inside the robot: board, AI chip, signals ---- */
@@ -583,7 +637,7 @@ pcbBot=build([
 
 }
 const robots=[armBot,forkBot2,scaraBot2,amrBot2,podBot,mmBot,tugBot2,delivBot,deltaBot2,humBot2,wheelBot2,quadBot2,washBot,droneBot,satBot];
-return{robots,pcbBot,skin,named:{arm:armBot,fork:forkBot2,scara:scaraBot2,amr:amrBot2,pod:podBot,mm:mmBot,tug:tugBot2,deliv:delivBot,delta:deltaBot2,hum:humBot2,wheel:wheelBot2,quad:quadBot2,spot:spotBot,wash:washBot,drone:droneBot,sat:satBot,pcb:pcbBot}};
+return{robots,pcbBot,skin,named:{arm:armBot,fork:forkBot2,scara:scaraBot2,amr:amrBot2,pod:podBot,mm:mmBot,tug:tugBot2,deliv:delivBot,delta:deltaBot2,hum:humBot2,wheel:wheelBot2,quad:quadBot2,spot:spotBot,dc:dcBot,ec:ecBot,wash:washBot,drone:droneBot,sat:satBot,pcb:pcbBot}};
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,narrow=innerWidth<760;
 
@@ -669,9 +723,9 @@ const tiles=cvs.map(cv=>{const S=cv.classList.contains('big')?bigSet:small,{n,TS
 function resize(){tiles.forEach(T=>{if(!T||!T.cv.clientWidth)return;const d=Math.min(devicePixelRatio,2),w=T.cv.clientWidth,h=T.cv.clientHeight;T.cv.width=w*d;T.cv.height=h*d;T.d=d;
   const sx=(w*d*(T.S===bigSet?.78:.86))/(T.bx[1]-T.bx[0]),sy=(h*d*.84)/(T.by[1]-T.by[0]);T.s=Math.min(sx,sy);T.ox=w*d/2-(T.bx[0]+T.bx[1])/2*T.s;T.oy=h*d/2-(T.by[0]+T.by[1])/2*T.s;paint(T)})}
 const o=[0,0];
-function paint(T){const {n,TS,buf,alpha,hot}=T.S,c=T.ctx,W=T.cv.width,Hh=T.cv.height,dot=(T.S===bigSet?1.35:1.15)*T.d;c.clearRect(0,0,W,Hh);setYaw(T.yw);TS.skin(T.R,T.t,buf);
-  c.fillStyle='#15140f';for(let i=0;i<n;i++){if(hot[i])continue;proj(buf[i*3],buf[i*3+1],buf[i*3+2],o);c.globalAlpha=buf[i*3+1]<-1.5?alpha[i]*.3:alpha[i];c.fillRect(o[0]*T.s+T.ox,o[1]*T.s+T.oy,dot,dot)}
-  c.fillStyle='#e2531c';for(let i=0;i<n;i++){if(!hot[i])continue;proj(buf[i*3],buf[i*3+1],buf[i*3+2],o);c.globalAlpha=.9;c.fillRect(o[0]*T.s+T.ox,o[1]*T.s+T.oy,dot,dot)}c.globalAlpha=1}
+function paint(T){const {n,TS,buf,alpha,hot}=T.S,c=T.ctx,W=T.cv.width,Hh=T.cv.height,f=T.S===bigSet?Math.min(1,Math.sqrt(W*Hh/(T.d*T.d*620*340))):1,dot=(T.S===bigSet?1.35:1.15)*T.d*(.72+.28*f),fa=.6+.4*f,ha=.9*(.4+.6*f),hs=f<.8?3:1;c.clearRect(0,0,W,Hh);setYaw(T.yw);TS.skin(T.R,T.t,buf);
+  c.fillStyle='#15140f';for(let i=0;i<n;i++){if(hot[i])continue;proj(buf[i*3],buf[i*3+1],buf[i*3+2],o);c.globalAlpha=(buf[i*3+1]<-1.5?alpha[i]*.3:alpha[i])*fa;c.fillRect(o[0]*T.s+T.ox,o[1]*T.s+T.oy,dot,dot)}
+  c.fillStyle='#e2531c';for(let i=0;i<n;i++){if(!hot[i]||i%hs)continue;proj(buf[i*3],buf[i*3+1],buf[i*3+2],o);c.globalAlpha=ha;c.fillRect(o[0]*T.s+T.ox,o[1]*T.s+T.oy,dot,dot)}c.globalAlpha=1}
 const io=new IntersectionObserver(es=>es.forEach(e=>{const T=tiles.find(x=>x&&x.cv===e.target);if(T)T.vis=e.isIntersecting}),{rootMargin:'80px'});
 tiles.forEach(T=>T&&io.observe(T.cv));new ResizeObserver(resize).observe(document.body);resize();addEventListener('hs-relayout',()=>requestAnimationFrame(resize));
 let last=performance.now(),acc=0;

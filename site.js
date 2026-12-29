@@ -76,7 +76,7 @@ const go=async()=>{
   const lr=logo.getBoundingClientRect(),sr=svg.getBoundingClientRect(),tn=[...logo.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
   const rg=document.createRange();rg.selectNodeContents(tn);const tr=rg.getBoundingClientRect(),st=getComputedStyle(logo);
   const x0=Math.min(lr.left,sr.left),y0=Math.min(sr.top,tr.top),hw=Math.max(sr.right,tr.right)-x0,hh=Math.max(sr.bottom,tr.bottom)-y0;
-  const W=Math.min(innerWidth*.82,760),k=W/hw,Hb=hh*k,bx=(innerWidth-W)/2,by=(innerHeight-Hb)/2;
+  const oc=((tr.left-x0)+(tr.right-tr.left)/2)/hw,mg=innerWidth<700?14:40,cxm=innerWidth/2-mg,W=Math.min(innerWidth*.82,760,cxm/oc,cxm/(1-oc)),k=W/hw,Hb=hh*k,bx=innerWidth/2-oc*W,by=(innerHeight-Hb)/2;
   /* draw the logo large, offscreen, and sample it */
   const PAD=24,o=document.createElement('canvas');o.width=Math.ceil(W)+PAD*2;o.height=Math.ceil(Hb)+PAD*2;const c=o.getContext('2d');c.translate(PAD,PAD);
   const s=svg.cloneNode(true);s.setAttribute('width',sr.width*k);s.setAttribute('height',sr.height*k);s.setAttribute('xmlns','http://www.w3.org/2000/svg');
@@ -113,11 +113,11 @@ const go=async()=>{
   const cx=innerWidth/2;
   if(VB){TP.forEach(q=>{q.fx=TX-SH+(r()-.5)*tc.width*1.2;q.fy=TY+tc.height/2+(r()-.5)*(small?160:260);q.del=1.4+(q.tx/tc.width)*.45+r()*.1});}
   const ends=[[TX-SH,TY],[TX,TY],[TX+tc.width-SH,TY],[TX+tc.width,TY]];
-  if(VB){const lb=Math.min(innerHeight-24,TY+tc.height+(small?120:180));AR[0].b=[Math.max(small?18:40,TX-SH-(small?30:160)),lb];AR[1].b=[Math.min(innerWidth-(small?18:40),TX+tc.width+(small?30:160)),lb]}
+  if(VB){const lb=Math.min(innerHeight-24,TY+tc.height+(small?120:180));AR[0].b=[TX-SH-(small?20:90),lb];AR[1].b=[TX+tc.width+(small?20:90),lb]}
   AR.forEach(A=>{A.w0=W0;A.w1=W1;A.J=JOB.filter(p=>A.side<0?p.x<cx:p.x>=cx).sort((p,q)=>A.side<0?(p.x-q.x)||(p.y-q.y):(q.x-p.x)||(p.y-q.y));
     A.J.forEach((p,i)=>{p.arm=A;p.del=W0+(W1-W0)*i/A.J.length});
-    A.s=VB?[A.b[0],TY-(small?6:14)]:[A.b[0],A.b[1]-(small?46:78)];let far=0;(VB?(A.side<0?ends.slice(0,2):ends.slice(2)).map(e=>({x:e[0]+(A.side<0?-8:8),y:e[1]-(small?40:62)})):A.J).forEach(p=>{far=Math.max(far,Math.hypot(p.x-A.s[0],p.y-A.s[1]))});A.L=far/(VB?1.45:1.72);
-    if(VB){const grab=A.side<0?-(small?3:5):tc.width+(small?3:5);A.hold=t=>t>G0-.08&&t<G1+.02;A.goal=t=>{if(t<G0-.45||t>G1+.15)return[A.b[0]+A.side*A.L*.35,A.b[1]-A.L*1.25];const lift=t<G0-.1?(G0-.1-t)*90:t>G1?(t-G1)*160:0;return[TX+grab+lineOff(t),TY+tc.height/2+thick*.35-lift]}}
+    A.s=VB?[A.b[0],TY-(small?6:14)]:[A.b[0],A.b[1]-(small?46:78)];A.fit=()=>{let far=0;(VB?(A.side<0?ends.slice(0,2):ends.slice(2)).map(e=>({x:e[0]+(A.side<0?-8:8),y:e[1]-(small?40:62)})):A.J).forEach(p=>{far=Math.max(far,Math.hypot(p.x-A.s[0],p.y-A.s[1]))});A.L=far/(VB?1.45:1.72)};A.fit();
+    if(VB){const grab=A.side<0?-(small?3:5):tc.width+(small?3:5);A.hold=t=>t>G0-.08&&t<G1+.02;A.goal=t=>{if(t<G0-.45||t>G1+.15)return[A.b[0]-A.side*A.L*.22,A.b[1]-A.L*1.3];const lift=t<G0-.1?(G0-.1-t)*90:t>G1?(t-G1)*160:0;return[TX+grab+lineOff(t),TY+tc.height/2+thick*.35-lift]}}
     A.tip=[A.b[0]-A.side*A.L*.3,A.b[1]-A.L*1.1];
     const n=small?900:1800;A.pts=[];for(let i=0;i<n;i++){const k=r();A.pts.push({k,u:r(),w:r()*2-1,a:r()*6.2832,e:r()<.72,al:.6+r()*.35})}});
   if(!VB)TP.forEach(q=>{q.del=1.95+(q.tx/tc.width)*.45+r()*.12});
@@ -128,6 +128,10 @@ const go=async()=>{
   const eo=f=>1-Math.pow(1-f,3);let t0=performance.now(),skip=false,outSet=false;
   const stop=()=>{skip=true};cv.addEventListener('click',stop);addEventListener('keydown',stop,{once:true});addEventListener('wheel',stop,{once:true,passive:true});addEventListener('touchstart',stop,{once:true,passive:true});
   const thick=small?10:19;
+  /* keep every part of both arms on screen: sweep the motion, push a base inward by any overflow */
+  {const th0=small?10:19,MG=small?6:18;for(let it=0;it<4;it++)AR.forEach(A=>{let mn=1e9,mx=-1e9;const ex=x=>{mn=Math.min(mn,x);mx=Math.max(mx,x)};ex(A.b[0]-th0*2.6);ex(A.b[0]+th0*2.6);
+    for(let tt=0;tt<6;tt+=.04){const T=A.goal?A.goal(tt):[A.b[0],A.b[1]-A.L*1.2],Wr=[T[0],T[1]-th0*1.95],E=ik(A,Wr);ex(E[0]-th0*1.3);ex(E[0]+th0*1.3);ex(T[0]-th0*1.7);ex(T[0]+th0*1.7)}
+    let dx=0;if(mn<MG)dx=MG-mn;else if(mx>innerWidth-MG)dx=innerWidth-MG-mx;if(Math.abs(dx)>.5){A.b[0]+=dx;A.s[0]+=dx;A.fit();A.tip=[A.b[0]-A.side*A.L*.3,A.b[1]-A.L*1.1]}})}
   /* industrial arm in side profile, drawn as stippled linework: bolted base, turret, motor housings, ribbed links, cable, parallel gripper */
   const RN=new Float32Array(4096);for(let i=0;i<RN.length;i++)RN[i]=r();
   function drawArm(A,t,alpha){if(alpha<=0)return;
