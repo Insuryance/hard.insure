@@ -266,12 +266,12 @@ function rects(F){const hb=F.host.getBoundingClientRect();F.R=F.avoid.map(el=>{c
 const inside=(F,x,y)=>F.R.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3]);
 function size(F){const b=F.host.getBoundingClientRect();F.d=Math.min(devicePixelRatio||1,2);F.w=b.width;F.h=b.height;
   F.cv.width=F.w*F.d;F.cv.height=F.h*F.d;F.cv.style.height=F.h+'px';rects(F);
-  const n=Math.round((F.w<700?.3:1)*F.opt.n);F.P=[];for(let i=0;i<n;i++)F.P.push(spawn(F,true))}
+  const n=Math.round((F.w<700?(F.opt.text?1:.55):1)*F.opt.n);F.P=[];for(let i=0;i<n;i++)F.P.push(spawn(F,true))}
 function spawnS(F,init){const a=F.a,side=r()<.5?-1:1,band=a.h*.9+6;const x=init?(side<0?r()*(a.x-a.w/2):a.x+a.w/2+r()*(F.w-a.x-a.w/2)):(side<0?-6:F.w+6);
   return{x,y:a.y+(r()+r()+r()-1.5)*band,vx:-side*(14+r()*22),vy:0,s:.9+r()*1.3,al:.22+r()*.4,hot:r()<.09,ph:r()*6.28,life:.5,stream:1,y0:0}}
-function spawn(F,init){if(F.opt.stream&&!(F.a&&F.a.w>F.w*.66)&&r()<F.opt.stream)return spawnS(F,init);const a=F.a,sx=F.opt.sx?F.w*F.opt.sx:Math.max(a.w*.8,F.w*.36),sy=F.opt.sy;let x,y;
+function spawn(F,init){if(F.opt.stream&&!(F.a&&F.a.w>F.w*.66)&&r()<F.opt.stream)return spawnS(F,init);const a=F.a,sx=F.opt.sx?F.w*F.opt.sx:Math.max(a.w*.8,F.w*.36),sy=F.opt.sy*(F.w<700&&F.opt.text?2.6:1);let x,y;
   for(let k=0;k<20;k++){x=a.x+(r()*2-1)*sx;y=a.y+(r()+r()+r()-1.5)*sy;if(!inside(F,x,y))break}
-  return{x,y,vx:0,vy:0,s:.9+r()*1.2,al:F.opt.al[0]+r()*F.opt.al[1],hot:r()<.07,ph:r()*6.28,life:init?r():0}}
+  const ph=F.w<700&&F.opt.text;return{x,y,vx:0,vy:0,s:(ph?1.1:.9)+r()*(ph?1.3:1.2),al:(F.opt.al[0]+r()*F.opt.al[1])*(ph?1.45:1),hot:r()<.07,ph:r()*6.28,life:init?r():0}}
 function step(F,t,dt){const g=F.g,d=F.d;rects(F);g.clearRect(0,0,F.cv.width,F.cv.height);
   const wide=F.a.w>F.w*.66;
   for(const p of F.P){if(p.stream&&wide){Object.assign(p,spawn(F,false),{stream:0});continue}if(p.stream){const a=F.a,dx=Math.abs(p.x-a.x)-a.w/2,near=Math.max(0,Math.min(1,dx/120));p.x+=p.vx*dt*(.35+.65*near);p.y+=Math.sin(t*1.3+p.ph+p.x*.02)*dt*4;
@@ -286,10 +286,10 @@ function step(F,t,dt){const g=F.g,d=F.d;rects(F);g.clearRect(0,0,F.cv.width,F.cv
 const hero=document.querySelector('.hero');
 if(hero){const w=hero.querySelector('.wrap');field(hero,hero.querySelector('.kicker'),[...w.querySelectorAll('.kicker,h1,.lead,.actions')],{n:210,sy:46,sx:.5,al:[.16,.28],stream:.62})}
 const qs=document.getElementById('quote');
-if(qs){const w=qs.querySelector('.wrap'),h=qs.querySelector('#qh');field(qs,h,[h,qs.querySelector('.qhead .lead'),...[...w.children].filter(e=>!e.classList.contains('qhead'))],{n:200,sy:54,sx:.5,al:[.14,.26],stream:.62,text:true})}
+if(qs){const w=qs.querySelector('.wrap'),h=qs.querySelector('#qh');field(qs,h,[h,qs.querySelector('.qhead .lead'),...[...w.children].filter(e=>!e.classList.contains('qhead'))],{n:340,sy:64,sx:.5,al:[.18,.3],stream:.6,text:true})}
 /* the same stream around the main section titles */
 ['covered','industries'].map(id=>document.getElementById(id)).concat([...document.querySelectorAll('main>section .shead h2')].filter(h=>/Robots we assess|Resources/.test(h.textContent)).map(h=>h.closest('section'))).forEach(sec=>{if(!sec)return;
-  const h=sec.querySelector('.shead h2');if(!h)return;sec.classList.add('ksec');field(sec,h,[h,sec.querySelector('.shead .lead')],{n:170,sy:40,sx:.5,al:[.14,.26],stream:.62,text:true})});
+  const h=sec.querySelector('.shead h2');if(!h)return;sec.classList.add('ksec');field(sec,h,[h,sec.querySelector('.shead .lead'),...[...sec.querySelector('.wrap').children].filter(e=>!e.classList.contains('shead'))],{n:340,sy:58,sx:.5,al:[.18,.3],stream:.6,text:true})});
 if(!fields.length)return;
 let last=performance.now(),acc=0;
 (function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;if(acc>1/30&&!document.hidden){fields.forEach(F=>F.vis&&step(F,now/1000,acc));acc=0}requestAnimationFrame(loop)})(last);
