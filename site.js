@@ -104,14 +104,14 @@ const go=async()=>{
   const TP=[];for(let q=0;q<tpx.length;q+=3)TP.push({x:TX+tpx[q],y:TY+tpx[q+1],al:tpx[q+2]});
   /* two industrial arms on a floor track: a welder builds the logo, a laser cuts in the line */
   const sc=small?.62:1,thick=small?11:18,railY=Math.min(VH-30,TY+tc.height+(small?96:132)),OFF=(small?.9:1)*thick*7.5;
-  const Lw=Math.hypot(OFF,railY-thick*3.6-by)/1.78,Ll=Math.hypot(OFF*1.15,railY-thick*3.6-(TY+tc.height+thick*.9+thick*2.3))/1.72;
+  const Lw=Math.hypot(OFF*1.7,railY-thick*3.6-(by-thick*2.8))/1.62,Ll=Math.hypot(OFF*1.15,railY-thick*3.6-(TY+tc.height+thick*.9+thick*2.8))/1.6;
   const WELD={side:-1,tool:'torch',L:Lw,b:[bx-OFF,railY]},LAS={side:1,tool:'laser',toolUp:true,up:true,L:Ll,b:[VW+OFF,railY]};
   const OR=P.slice().sort((p,q)=>(p.x-q.x)||(p.y-q.y));
   const B0=.3,B1=2.15,L0=2.45,L1=3.35,HOLD=3.95,MOVE=.85;
   OR.forEach((p,i)=>{p.del=B0+(B1-B0)*i/OR.length});
   const ez=f=>f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2,cl=v=>Math.max(0,Math.min(1,v)),R=(t,a,b)=>ez(cl((t-a)/(b-a)));
   const ik=(A,T)=>{const S=A.s,dx=T[0]-S[0],dy=T[1]-S[1],dd=Math.min(Math.hypot(dx,dy),2*A.L-1),an=Math.atan2(dy,dx),of=Math.acos(dd/(2*A.L));
-    const e1=[S[0]+Math.cos(an-of)*A.L,S[1]+Math.sin(an-of)*A.L],e2=[S[0]+Math.cos(an+of)*A.L,S[1]+Math.sin(an+of)*A.L],f=E=>(A.up?-E[1]:E[1]+A.side*(E[0]-S[0])*.5)-((E[0]<14||E[0]>VW-14)?1e5:0);return f(e1)>f(e2)?e1:e2};
+    const e1=[S[0]+Math.cos(an-of)*A.L,S[1]+Math.sin(an-of)*A.L],e2=[S[0]+Math.cos(an+of)*A.L,S[1]+Math.sin(an+of)*A.L],f=E=>(A.up?-E[1]:E[1]+A.side*(E[0]-S[0])*.5)-((E[0]<14||E[0]>VW-14)?1e5:0)-((!A.up&&E[0]>bx-30&&E[0]<bx+W+30&&E[1]>by-40&&E[1]<TY+tc.height+30)?1e4:0);return f(e1)>f(e2)?e1:e2};
   const SP=[];let spk=7;const srn=()=>(spk=(spk*16807)%2147483647)/2147483647;
   cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.style.cssText='position:fixed;left:0;top:0;width:'+VW+'px;height:'+VH+'px;z-index:100;pointer-events:auto;cursor:pointer';
   const d=Math.min(devicePixelRatio||1,2);cv.width=VW*d;cv.height=VH*d;document.body.appendChild(cv);const g=cv.getContext('2d');
@@ -123,7 +123,7 @@ const go=async()=>{
   const ring=(C,rr,a)=>{const n=Math.max(10,rr*5|0);for(let i=0;i<n;i++){const an=nx()*6.2832;dot(C[0]+Math.cos(an)*rr,C[1]+Math.sin(an)*rr,a,1.3)}};
   const link=(P0,P1,w,a)=>{const ux=P1[0]-P0[0],uy=P1[1]-P0[1],l=Math.hypot(ux,uy)||1,nx_=-uy/l*w,ny=ux/l*w;seg([P0[0]+nx_,P0[1]+ny],[P1[0]+nx_,P1[1]+ny],a);seg([P0[0]-nx_,P0[1]-ny],[P1[0]-nx_,P1[1]-ny],a);seg([P0[0]+nx_*.3,P0[1]+ny*.3],[P1[0]+nx_*.3,P1[1]+ny*.3],a*.35,.5)};
   function drawArmX(A,T,alpha,hold,spark){if(alpha<=0)return;
-    const th=thick,tool=th*(A.tool?2.3:1.95),Wr=A.toolUp?[T[0],T[1]+tool]:[T[0],T[1]-tool],E=ik(A,Wr),B=A.b,S=A.s;
+    const th=thick,tool=th*2.8,Wr=A.toolUp?[T[0],T[1]+tool]:[T[0],T[1]-tool],E=ik(A,Wr),B=A.b,S=A.s;
     let ri=(A.side<0?0:1500);const nx=()=>RN[(ri++)&4095],sz=1.35*d;
     const dot=(x,y,a)=>{g.globalAlpha=a*alpha;g.fillRect(x*d,y*d,sz,sz)};
     const line=(P0,P1,a=.9,dens=1.35)=>{const l=Math.hypot(P1[0]-P0[0],P1[1]-P0[1]),n=Math.max(2,l*dens|0);for(let k=0;k<n;k++){const u=nx();dot(P0[0]+(P1[0]-P0[0])*u+(nx()-.5)*.6,P0[1]+(P1[1]-P0[1])*u+(nx()-.5)*.6,a)}};
@@ -154,53 +154,59 @@ const go=async()=>{
     const motor=(C,away,L,Wd)=>{const ctr=[C[0]+away[0]*(L/2+th*.35),C[1]+away[1]*(L/2+th*.35)];box(ctr,away,L,Wd,.85);
       for(let f=1;f<5;f++){const s=-L/2+L*f/5;line(at(ctr,away,0,[s,-Wd/2]),at(ctr,away,0,[s,Wd/2]),.45)}
       box([ctr[0]+away[0]*(L/2+th*.08),ctr[1]+away[1]*(L/2+th*.08)],away,th*.16,Wd*.62,.8)};
-    /* base: floor plate with anchor bolts, turntable, column with shading lines and a band */
-    const by0=B[1],bt=B[1]-th*.42;poly([[B[0]-th*2.6,by0],[B[0]+th*2.6,by0],[B[0]+th*2.35,bt],[B[0]-th*2.35,bt]]);
-    for(const x of[-2.05,-1.3,1.3,2.05])circ([B[0]+x*th,B[1]-th*.2],th*.1,.95,2);
-    const tb=bt-th*.32;poly([[B[0]-th*1.65,bt],[B[0]+th*1.65,bt],[B[0]+th*1.45,tb],[B[0]-th*1.45,tb]],.85);line([B[0]-th*1.5,bt-th*.16],[B[0]+th*1.5,bt-th*.16],.4);
-    const tt=S[1]+th*.55,cw=th*1.05;poly([[B[0]-cw,tb],[B[0]+cw,tb],[B[0]+cw,tt],[B[0]-cw,tt]]);
-    line([B[0]-cw*.55,tb],[B[0]-cw*.55,tt],.32);line([B[0]+cw*.62,tb],[B[0]+cw*.62,tt],.5);
-    for(const f of[.18,.21])line([B[0]-cw,tb+(tt-tb)*f],[B[0]+cw,tb+(tt-tb)*f],.6);
-    /* service cable up the column */
-    line([B[0]+cw+th*.22,tb],[B[0]+cw+th*.22,tt+th*.4],.55);for(let f=.15;f<.95;f+=.2){const y=tb+(tt-tb)*f;line([B[0]+cw,y],[B[0]+cw+th*.34,y],.7)}
-    /* gas-spring counterbalance from the column to the upper arm */
-    {const ua=U(S,E),pa=[B[0]-A.side*cw*.2,tt+th*1.25],pb=[S[0]+ua[0]*ua[2]*.34-ua[1]*th*1.15*(-A.side),S[1]+ua[1]*ua[2]*.34+ua[0]*th*1.15*(-A.side)];
-      const v=U(pa,pb),mid=[pa[0]+v[0]*v[2]*.56,pa[1]+v[1]*v[2]*.56];capsule(pa,mid,th*.22,th*.22);line(mid,pb,.9);line(at(mid,v,0,[0,th*.08]),at(pb,v,0,[0,th*.08]),.5);circ(pa,th*.16,.9);circ(pb,th*.14,.9)}
-    /* J1/J2 shoulder: twin-ring housing with a motor pack behind */
-    const ua=U(S,E);motor(S,[-ua[0],-ua[1]],th*1.2,th*1.25);
-    capsule(S,E,th*1.02,th*.74);
-    circ(S,th*1.28);circ(S,th*1.02,.6);circ(S,th*.62,.8);bolts(S,th*.82,8);
-    /* cable along the upper arm with clips */
-    {const o=[-ua[1]*th*1.3*A.side,ua[0]*th*1.3*A.side];let prev=null;for(let k=0;k<=24;k++){const f=k/24,sag=Math.sin(Math.PI*f)*th*.28,P=[S[0]+(E[0]-S[0])*f+o[0],S[1]+(E[1]-S[1])*f+o[1]+sag];if(prev)line(prev,P,.55,1.2);prev=P;
-      if(k%6===3)line(P,[P[0]-o[0]*.45,P[1]-o[1]*.45],.75)}}
-    /* J3 elbow with its own motor and the forearm, J4 roll band near the elbow */
-    const uf=U(E,Wr);motor(E,[-uf[0],-uf[1]],th*.85,th*.9);
-    capsule(E,Wr,th*.7,th*.46);
-    for(const s of[th*1.25,th*1.45])line(at(E,uf,0,[s,-th*.68]),at(E,uf,0,[s,th*.68]),.7);
-    circ(E,th*.95);circ(E,th*.62,.65);bolts(E,th*.78,6);
-    /* J5 knuckle and J6 flange */
-    circ(Wr,th*.56);circ(Wr,th*.32,.7);bolts(Wr,th*.44,4);
-    if(A.tool==='torch'){/* MIG torch: flange, swan-neck body, shroud, contact tip, hose loop */
-      const fy=Wr[1]+th*.42;poly([[Wr[0]-th*.6,Wr[1]+th*.24],[Wr[0]+th*.6,Wr[1]+th*.24],[Wr[0]+th*.6,fy],[Wr[0]-th*.6,fy]]);
-      const n0=[Wr[0],fy],n1=[Wr[0]+A.side*th*.55,fy+th*.75],n2=[T[0],T[1]-th*.18];capsule(n0,n1,th*.26,th*.22);capsule(n1,n2,th*.2,th*.14);
-      circ([T[0],T[1]-th*.05],th*.12,.9);line([T[0],T[1]-th*.05],[T[0],T[1]+th*.08],1);
-      let pv=null;for(let k=0;k<=12;k++){const f=k/12,P=[Wr[0]-A.side*th*(.7+Math.sin(Math.PI*f)*1.1),Wr[1]+th*.3-th*2.4*f];if(pv)line(pv,P,.5,1.1);pv=P}}
-    else if(A.tool==='laser'){/* laser head pointing up: flange, focusing tube, lens ring, fan */
-      const fy=Wr[1]-th*.24;poly([[Wr[0]-th*.62,Wr[1]],[Wr[0]+th*.62,Wr[1]],[Wr[0]+th*.62,fy],[Wr[0]-th*.62,fy]]);
-      poly([[Wr[0]-th*.42,fy],[Wr[0]+th*.42,fy],[Wr[0]+th*.3,T[1]+th*.18],[Wr[0]-th*.3,T[1]+th*.18]]);
-      for(const f of[.3,.55])line([Wr[0]-th*.38,fy-(fy-T[1])*f],[Wr[0]+th*.38,fy-(fy-T[1])*f],.55);
-      circ([T[0],T[1]+th*.1],th*.24,.95);circ([T[0],T[1]+th*.1],th*.12,.7);poly([[Wr[0]+A.side*th*.62,Wr[1]-th*.05],[Wr[0]+A.side*th*1.0,Wr[1]-th*.05],[Wr[0]+A.side*th*1.0,fy+th*.02],[Wr[0]+A.side*th*.62,fy+th*.02]],.8)}
-    else{
-    /* tool: flange, gripper body with pneumatic cylinder, sensor, serrated fingers */
-    const fy=Wr[1]+th*.48;poly([[Wr[0]-th*.78,fy],[Wr[0]+th*.78,fy],[Wr[0]+th*.78,fy+th*.18],[Wr[0]-th*.78,fy+th*.18]]);
-    const gy=fy+th*.18,gh=th*.5;poly([[Wr[0]-th*.62,gy],[Wr[0]+th*.62,gy],[Wr[0]+th*.62,gy+gh],[Wr[0]-th*.62,gy+gh]]);
-    line([Wr[0]-th*.45,gy+gh*.5],[Wr[0]+th*.45,gy+gh*.5],.5);fill([Wr[0]+th*.3,gy+gh*.5],th*.07,.9,4);
-    poly([[Wr[0]-A.side*th*.62,gy+th*.06],[Wr[0]-A.side*th*.98,gy+th*.06],[Wr[0]-A.side*th*.98,gy+th*.34],[Wr[0]-A.side*th*.62,gy+th*.34]],.85);
-    const gap=hold?th*.16:th*.36,fy0=gy+gh,fl=tool-(fy0-Wr[1]);
-    line([Wr[0]-th*.55,fy0],[Wr[0]+th*.55,fy0],.8);
-    for(const s2 of[-1,1]){const fx=Wr[0]+s2*gap;poly([[fx-th*.1,fy0],[fx+th*.1,fy0],[fx+th*.1,fy0+fl],[fx-th*.1,fy0+fl]],.95);
-      for(let z=1;z<4;z++)line([fx-s2*th*.1,fy0+fl*(.55+z*.1)],[fx-s2*th*.18,fy0+fl*(.55+z*.1)],.85)}
-    }
+    /* --- open-source desktop arm style (servo stack, hatched bracket plates, hole patterns, long two-finger gripper) --- */
+    const inPoly=(x,y,pts)=>{let c=false;for(let a=0,b=pts.length-1;a<pts.length;b=a++){const[xa,ya]=pts[a],[xb,yb]=pts[b];if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa)c=!c}return c};
+    const hatch=(pts,a=.62,sp=th*.3,dens=1.6)=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of pts){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
+      const n=(x1-x0)*(y1-y0)*dens*.2|0;for(let k=0;k<n;k++){const x=x0+nx()*(x1-x0),y=y0+nx()*(y1-y0),ph=((x-y)/sp)%1;if((ph<0?ph+1:ph)>.2)continue;if(inPoly(x,y,pts))dot(x,y,a)}};
+    const holes=(P0,u,s0,s1,v,n,rr=th*.075)=>{for(let k=0;k<n;k++){const c=at(P0,u,0,[s0+(s1-s0)*(n>1?k/(n-1):.5),v]);circ(c,rr,.9,2.4)}};
+    /* hatched bracket plate between two joints, rounded ends, edge hole rows and a long lightening slot */
+    const plate=(P0,P1,w0,w1,slot=true)=>{const u=U(P0,P1),ang=Math.atan2(u[1],u[0]),L=u[2];
+      const pts=[at(P0,u,0,[0,-w0]),at(P1,u,0,[0,-w1]),at(P1,u,0,[0,w1]),at(P0,u,0,[0,w0])];
+      line(pts[0],pts[1]);line(pts[3],pts[2]);arc(P0,w0,ang+Math.PI/2,ang+Math.PI*1.5);arc(P1,w1,ang-Math.PI/2,ang+Math.PI/2);
+      hatch(pts,.6);
+      for(const e of[[L*.2,L*.3],[L*.7,L*.8]]){holes(P0,u,e[0],e[1],w0*.55,2);holes(P0,u,e[0],e[1],-w0*.55,2)}
+      if(slot&&L>th*4){const a0=L*.3,a1=L*.7,sw=Math.min(w0,w1)*.28;line(at(P0,u,0,[a0,sw]),at(P0,u,0,[a1,sw]),.85);line(at(P0,u,0,[a0,-sw]),at(P0,u,0,[a1,-sw]),.85);
+        arc(at(P0,u,0,[a0,0]),sw,ang+Math.PI/2,ang+Math.PI*1.5,.85);arc(at(P0,u,0,[a1,0]),sw,ang-Math.PI/2,ang+Math.PI/2,.85)}};
+    /* servo: boxy motor with mounting ears, screws and an output horn */
+    const servo=(C,u,L,Wd,horn)=>{const p=box(C,u,L,Wd,.95);hatch(p,.3,th*.34,.6);
+      for(const sx of[-.38,.38])for(const sy of[-.32,.32])fill(at(C,u,0,[L*sx,Wd*sy]),th*.05,.95,3);
+      line(at(C,u,0,[-L/2,-Wd*.62]),at(C,u,0,[-L/2,Wd*.62]),.9);line(at(C,u,0,[L/2,-Wd*.62]),at(C,u,0,[L/2,Wd*.62]),.9);
+      if(horn){circ(horn,th*.42,.95);circ(horn,th*.2,.8);for(let k=0;k<4;k++){const an=k*1.5708+.5;fill([horn[0]+Math.cos(an)*th*.31,horn[1]+Math.sin(an)*th*.31],th*.04,1,2)}}};
+    /* base: foot plate with a hole grid, base servo box, rotating bracket */
+    const by0=B[1],bh=th*.38;{const p=[[B[0]-th*2.5,by0],[B[0]+th*2.5,by0],[B[0]+th*2.5,by0-bh],[B[0]-th*2.5,by0-bh]];poly(p);hatch(p,.35,th*.3);
+      for(const x of[-2.1,-1.55,1.55,2.1])circ([B[0]+x*th,by0-bh*.5],th*.08,.95,2.4)}
+    const sb=by0-bh,st=S[1]+th*.95;{const p=[[B[0]-th*1.35,sb],[B[0]+th*1.35,sb],[B[0]+th*1.35,st],[B[0]-th*1.35,st]];poly(p);hatch(p,.4);
+      for(let rr=0;rr<2;rr++)for(let cc=0;cc<3;cc++)circ([B[0]+(cc-1)*th*.6,sb-(sb-st)*(.3+rr*.3)],th*.08,.95,2.4);
+      line([B[0]-th*1.35,st+th*.18],[B[0]+th*1.35,st+th*.18],.7)}
+    /* shoulder bracket (U-clevis) carrying the shoulder servo */
+    {const p=[[B[0]-th*1.05,st],[B[0]+th*1.05,st],[B[0]+th*.9,S[1]-th*.5],[B[0]-th*.9,S[1]-th*.5]];poly(p,.9);hatch(p,.38)}
+    /* cable from the base */
+    {let pv=null;for(let k=0;k<=14;k++){const f=k/14,P=[B[0]-A.side*(th*1.35+f*th*2.6),sb-th*.3+Math.sin(f*Math.PI)*th*.5+f*th*.3];if(pv)line(pv,P,.5,1.1);pv=P}}
+    const ua=U(S,E),uf=U(E,Wr);
+    /* upper arm: wide hatched plate, shoulder servo at S */
+    plate(S,E,th*1.2,th*1.0);
+    servo([S[0]-ua[0]*th*.35,S[1]-ua[1]*th*.35],ua,th*2.2,th*1.55,S);
+    /* forearm: narrower plate, elbow servo at E */
+    plate(E,Wr,th*.9,th*.72);
+    servo([E[0]+uf[0]*th*.55,E[1]+uf[1]*th*.55],uf,th*1.9,th*1.35,E);
+    /* wrist: wrist-pitch servo hanging along the tool axis, then the gripper */
+    const dn=A.toolUp?[0,-1]:[0,1];
+    servo([Wr[0]+dn[0]*th*.55,Wr[1]+dn[1]*th*.55],dn,th*1.5,th*1.2,Wr);
+    {const gb=[Wr[0]+dn[0]*th*1.25,Wr[1]+dn[1]*th*1.25],tipY=T[1]-dn[1]*th*.55;
+      /* gripper body with jaw servo on the side */
+      const gp=box([gb[0],gb[1]+dn[1]*th*.15],dn,th*.6,th*1.7,.95);hatch(gp,.35,th*.3);
+      {const js=[gb[0]-A.side*th*.95,gb[1]];const p=box(js,dn,th*.75,th*.55,.9);hatch(p,.3,th*.3);circ(js,th*.16,.8)}
+      /* fixed jaw and moving jaw: long tapered fingers, hatched, with holes, opening slightly */
+      const y0=gb[1]+dn[1]*th*.4,open=hold?th*.08:th*.2;
+      for(const s2 of[-1,1]){const xr=gb[0]+s2*th*.62,xt=T[0]+s2*(th*.24+open);
+        const p=[[xr-s2*th*.42,y0],[xr+s2*th*.24,y0],[xt+s2*th*.1,tipY],[xt-s2*th*.1,tipY+dn[1]*th*.14]];poly(p,.95);hatch(p,.38,th*.28);
+        const mid=[(xr+xt)/2,(y0+tipY)/2];circ([xr,y0+dn[1]*th*.35],th*.07,.9,2.4);circ(mid,th*.065,.9,2.4)}
+      /* tool held between the fingers */
+      if(A.tool==='torch'){const a0=[T[0],tipY-dn[1]*th*.2];poly([[a0[0]-th*.14,a0[1]],[a0[0]+th*.14,a0[1]],[T[0]+th*.08,T[1]-dn[1]*th*.08],[T[0]-th*.08,T[1]-dn[1]*th*.08]],.95);
+        circ([T[0],T[1]-dn[1]*th*.05],th*.1,.9);line([T[0],T[1]-dn[1]*th*.05],[T[0],T[1]],1);
+        let pv=null;for(let k=0;k<=12;k++){const f=k/12,P=[gb[0]+A.side*th*(.9+Math.sin(Math.PI*f)*1.2),gb[1]-th*2.2*f];if(pv)line(pv,P,.5,1.1);pv=P}}
+      else if(A.tool==='laser'){const a0=[T[0],tipY-dn[1]*th*.4];poly([[a0[0]-th*.18,a0[1]],[a0[0]+th*.18,a0[1]],[T[0]+th*.14,T[1]+th*.1],[T[0]-th*.14,T[1]+th*.1]],.95);
+        circ([T[0],T[1]+th*.1],th*.16,.95);circ([T[0],T[1]+th*.1],th*.08,.7)}}
     /* joint centres */
     g.fillStyle='#e2531c';for(const C of [S,E,Wr])fill(C,th*.13,1,10);
     if(spark)for(let n=0;n<8;n++){const a2=n*.785+spark*10;dot(T[0]+Math.cos(a2)*2.5,T[1]+th*.15+Math.sin(a2)*2.5,.9)}
@@ -216,7 +222,7 @@ const go=async()=>{
     /* welder: slides along the track, torch traces the logo left to right */
     {const A=WELD,act=R(t,0,.3)*(1-R(t,B1+.2,B1+.55));let T;const i=Math.min(OR.length-1,Math.max(0,Math.floor((t-B0)/(B1-B0)*OR.length)));
       if(t<B0)T=[OR[0].x,OR[0].y-6];else if(t<B1)T=[OR[i].x,OR[i].y];else T=[OR[OR.length-1].x-R(t,B1,B1+.5)*80,OR[OR.length-1].y+R(t,B1,B1+.5)*120];
-      A.tip=A.tip?[A.tip[0]+(T[0]-A.tip[0])*.45,A.tip[1]+(T[1]-A.tip[1])*.45]:T;const bxT=A.tip[0]-OFF*.9;A.b=[A.b[0]+(bxT-A.b[0])*.25,railY];A.s=[A.b[0],railY-thick*3.6];
+      A.tip=A.tip?[A.tip[0]+(T[0]-A.tip[0])*.45,A.tip[1]+(T[1]-A.tip[1])*.45]:T;const bxT=A.tip[0]-OFF*1.7;A.b=[A.b[0]+(bxT-A.b[0])*.25,railY];A.s=[A.b[0],railY-thick*3.6];
       drawArmX(A,A.tip,act,false,0);
       if(t>B0&&t<B1){for(let k=0;k<3;k++)SP.push({x:A.tip[0],y:A.tip[1],vx:(srn()-.5)*260,vy:-srn()*220-40,life:0,max:.25+srn()*.3})}}
     /* laser: comes in from the right on the same track, beam cuts the line left to right */
